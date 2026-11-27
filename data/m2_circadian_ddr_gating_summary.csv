@@ -1,0 +1,7 @@
+saa_regime,A_circ,DSB_peak_to_trough_ratio,DSB_peak_to_trough_pct,Misrepair_B2_peak_to_trough_ratio,Misrepair_B2_peak_to_trough_pct,worst_DDR_peak_phase_utc_h,best_DDR_peak_phase_utc_h,passes_F2_DSB_5pct,passes_F2_Misrepair_5pct
+Outer_SAA_fringe_22p5uT,0.25,1.0153,1.53,1.0527,5.27,2.0,18.0,False,True
+Outer_SAA_fringe_22p5uT,0.4,1.0302,3.02,1.0985,9.85,2.0,19.0,False,True
+Outer_SAA_fringe_22p5uT,0.5,1.0426,4.26,1.1352,13.52,2.0,19.0,False,True
+Shielded_SAA_core_20p6uT,0.25,1.0182,1.82,1.0611,6.11,2.0,18.0,False,True
+Shielded_SAA_core_20p6uT,0.4,1.0358,3.58,1.1135,11.35,2.0,19.0,False,True
+Shielded_SAA_core_20p6uT,0.5,1.0507,5.07,1.1565,15.65,2.0,19.0,True,True

@@ -1,0 +1,33 @@
+# Downloaded raw public archives (fetched on demand via scripts/00_fetch_public_data.py)
+raw_data/
+downloads/
+implementation_plan_*.md
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+qa_preview*/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.Rhistory
+.RData

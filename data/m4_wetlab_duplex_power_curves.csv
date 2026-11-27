@@ -1,0 +1,301 @@
+scenario,consensus_Gb_per_arm,power_alpha01
+"Adult bulk SNV (+4%, 500 mGy)",0.3162,0.01188
+"Adult bulk SNV (+4%, 500 mGy)",0.3769,0.01224
+"Adult bulk SNV (+4%, 500 mGy)",0.4493,0.01268
+"Adult bulk SNV (+4%, 500 mGy)",0.5356,0.01321
+"Adult bulk SNV (+4%, 500 mGy)",0.6384,0.01384
+"Adult bulk SNV (+4%, 500 mGy)",0.7609,0.01461
+"Adult bulk SNV (+4%, 500 mGy)",0.907,0.01553
+"Adult bulk SNV (+4%, 500 mGy)",1.0812,0.01664
+"Adult bulk SNV (+4%, 500 mGy)",1.2888,0.01799
+"Adult bulk SNV (+4%, 500 mGy)",1.5362,0.01962
+"Adult bulk SNV (+4%, 500 mGy)",1.8311,0.02161
+"Adult bulk SNV (+4%, 500 mGy)",2.1826,0.02404
+"Adult bulk SNV (+4%, 500 mGy)",2.6017,0.02703
+"Adult bulk SNV (+4%, 500 mGy)",3.1012,0.0307
+"Adult bulk SNV (+4%, 500 mGy)",3.6966,0.03524
+"Adult bulk SNV (+4%, 500 mGy)",4.4062,0.04087
+"Adult bulk SNV (+4%, 500 mGy)",5.2522,0.04789
+"Adult bulk SNV (+4%, 500 mGy)",6.2605,0.05669
+"Adult bulk SNV (+4%, 500 mGy)",7.4624,0.06774
+"Adult bulk SNV (+4%, 500 mGy)",8.8951,0.08166
+"Adult bulk SNV (+4%, 500 mGy)",10.6029,0.09926
+"Adult bulk SNV (+4%, 500 mGy)",12.6385,0.12149
+"Adult bulk SNV (+4%, 500 mGy)",15.0649,0.14954
+"Adult bulk SNV (+4%, 500 mGy)",17.9571,0.18476
+"Adult bulk SNV (+4%, 500 mGy)",21.4047,0.22863
+"Adult bulk SNV (+4%, 500 mGy)",25.5141,0.28259
+"Adult bulk SNV (+4%, 500 mGy)",30.4124,0.34769
+"Adult bulk SNV (+4%, 500 mGy)",36.2512,0.42423
+"Adult bulk SNV (+4%, 500 mGy)",43.2109,0.51109
+"Adult bulk SNV (+4%, 500 mGy)",51.5068,0.60517
+"Adult bulk SNV (+4%, 500 mGy)",61.3954,0.70113
+"Adult bulk SNV (+4%, 500 mGy)",73.1824,0.79174
+"Adult bulk SNV (+4%, 500 mGy)",87.2324,0.86938
+"Adult bulk SNV (+4%, 500 mGy)",103.9798,0.92827
+"Adult bulk SNV (+4%, 500 mGy)",123.9425,0.96665
+"Adult bulk SNV (+4%, 500 mGy)",147.7378,0.9874
+"Adult bulk SNV (+4%, 500 mGy)",176.1014,0.99632
+"Adult bulk SNV (+4%, 500 mGy)",209.9104,0.99922
+"Adult bulk SNV (+4%, 500 mGy)",250.2102,0.99989
+"Adult bulk SNV (+4%, 500 mGy)",298.2471,0.99999
+"Adult bulk SNV (+4%, 500 mGy)",355.5064,1.0
+"Adult bulk SNV (+4%, 500 mGy)",423.7587,1.0
+"Adult bulk SNV (+4%, 500 mGy)",505.1145,1.0
+"Adult bulk SNV (+4%, 500 mGy)",602.0894,1.0
+"Adult bulk SNV (+4%, 500 mGy)",717.6822,1.0
+"Adult bulk SNV (+4%, 500 mGy)",855.4673,1.0
+"Adult bulk SNV (+4%, 500 mGy)",1019.7051,1.0
+"Adult bulk SNV (+4%, 500 mGy)",1215.4743,1.0
+"Adult bulk SNV (+4%, 500 mGy)",1448.8284,1.0
+"Adult bulk SNV (+4%, 500 mGy)",1726.9833,1.0
+"Adult bulk SNV (+4%, 500 mGy)",2058.5401,1.0
+"Adult bulk SNV (+4%, 500 mGy)",2453.7511,1.0
+"Adult bulk SNV (+4%, 500 mGy)",2924.8372,1.0
+"Adult bulk SNV (+4%, 500 mGy)",3486.3652,1.0
+"Adult bulk SNV (+4%, 500 mGy)",4155.6988,1.0
+"Adult bulk SNV (+4%, 500 mGy)",4953.5352,1.0
+"Adult bulk SNV (+4%, 500 mGy)",5904.5451,1.0
+"Adult bulk SNV (+4%, 500 mGy)",7038.1356,1.0
+"Adult bulk SNV (+4%, 500 mGy)",8389.3597,1.0
+"Adult bulk SNV (+4%, 500 mGy)",10000.0,1.0
+Adult bulk SNV (+10%),0.3162,0.02223
+Adult bulk SNV (+10%),0.3769,0.0248
+Adult bulk SNV (+10%),0.4493,0.02795
+Adult bulk SNV (+10%),0.5356,0.03184
+Adult bulk SNV (+10%),0.6384,0.03665
+Adult bulk SNV (+10%),0.7609,0.04263
+Adult bulk SNV (+10%),0.907,0.0501
+Adult bulk SNV (+10%),1.0812,0.05945
+Adult bulk SNV (+10%),1.2888,0.07122
+Adult bulk SNV (+10%),1.5362,0.08606
+Adult bulk SNV (+10%),1.8311,0.10481
+Adult bulk SNV (+10%),2.1826,0.1285
+Adult bulk SNV (+10%),2.6017,0.15836
+Adult bulk SNV (+10%),3.1012,0.1958
+Adult bulk SNV (+10%),3.6966,0.24228
+Adult bulk SNV (+10%),4.4062,0.29919
+Adult bulk SNV (+10%),5.2522,0.36743
+Adult bulk SNV (+10%),6.2605,0.44696
+Adult bulk SNV (+10%),7.4624,0.53619
+Adult bulk SNV (+10%),8.8951,0.63141
+Adult bulk SNV (+10%),10.6029,0.72668
+Adult bulk SNV (+10%),12.6385,0.81448
+Adult bulk SNV (+10%),15.0649,0.88745
+Adult bulk SNV (+10%),17.9571,0.94072
+Adult bulk SNV (+10%),21.4047,0.97384
+Adult bulk SNV (+10%),25.5141,0.99074
+Adult bulk SNV (+10%),30.4124,0.9975
+Adult bulk SNV (+10%),36.2512,0.99952
+Adult bulk SNV (+10%),43.2109,0.99994
+Adult bulk SNV (+10%),51.5068,1.0
+Adult bulk SNV (+10%),61.3954,1.0
+Adult bulk SNV (+10%),73.1824,1.0
+Adult bulk SNV (+10%),87.2324,1.0
+Adult bulk SNV (+10%),103.9798,1.0
+Adult bulk SNV (+10%),123.9425,1.0
+Adult bulk SNV (+10%),147.7378,1.0
+Adult bulk SNV (+10%),176.1014,1.0
+Adult bulk SNV (+10%),209.9104,1.0
+Adult bulk SNV (+10%),250.2102,1.0
+Adult bulk SNV (+10%),298.2471,1.0
+Adult bulk SNV (+10%),355.5064,1.0
+Adult bulk SNV (+10%),423.7587,1.0
+Adult bulk SNV (+10%),505.1145,1.0
+Adult bulk SNV (+10%),602.0894,1.0
+Adult bulk SNV (+10%),717.6822,1.0
+Adult bulk SNV (+10%),855.4673,1.0
+Adult bulk SNV (+10%),1019.7051,1.0
+Adult bulk SNV (+10%),1215.4743,1.0
+Adult bulk SNV (+10%),1448.8284,1.0
+Adult bulk SNV (+10%),1726.9833,1.0
+Adult bulk SNV (+10%),2058.5401,1.0
+Adult bulk SNV (+10%),2453.7511,1.0
+Adult bulk SNV (+10%),2924.8372,1.0
+Adult bulk SNV (+10%),3486.3652,1.0
+Adult bulk SNV (+10%),4155.6988,1.0
+Adult bulk SNV (+10%),4953.5352,1.0
+Adult bulk SNV (+10%),5904.5451,1.0
+Adult bulk SNV (+10%),7038.1356,1.0
+Adult bulk SNV (+10%),8389.3597,1.0
+Adult bulk SNV (+10%),10000.0,1.0
+Adult bulk SNV (+20%),0.3162,0.06663
+Adult bulk SNV (+20%),0.3769,0.08027
+Adult bulk SNV (+20%),0.4493,0.0975
+Adult bulk SNV (+20%),0.5356,0.11926
+Adult bulk SNV (+20%),0.6384,0.14673
+Adult bulk SNV (+20%),0.7609,0.18125
+Adult bulk SNV (+20%),0.907,0.22429
+Adult bulk SNV (+20%),1.0812,0.27728
+Adult bulk SNV (+20%),1.2888,0.34135
+Adult bulk SNV (+20%),1.5362,0.41688
+Adult bulk SNV (+20%),1.8311,0.5029
+Adult bulk SNV (+20%),2.1826,0.59652
+Adult bulk SNV (+20%),2.6017,0.69258
+Adult bulk SNV (+20%),3.1012,0.784
+Adult bulk SNV (+20%),3.6966,0.86309
+Adult bulk SNV (+20%),4.4062,0.92381
+Adult bulk SNV (+20%),5.2522,0.96398
+Adult bulk SNV (+20%),6.2605,0.98611
+Adult bulk SNV (+20%),7.4624,0.99584
+Adult bulk SNV (+20%),8.8951,0.99909
+Adult bulk SNV (+20%),10.6029,0.99986
+Adult bulk SNV (+20%),12.6385,0.99999
+Adult bulk SNV (+20%),15.0649,1.0
+Adult bulk SNV (+20%),17.9571,1.0
+Adult bulk SNV (+20%),21.4047,1.0
+Adult bulk SNV (+20%),25.5141,1.0
+Adult bulk SNV (+20%),30.4124,1.0
+Adult bulk SNV (+20%),36.2512,1.0
+Adult bulk SNV (+20%),43.2109,1.0
+Adult bulk SNV (+20%),51.5068,1.0
+Adult bulk SNV (+20%),61.3954,1.0
+Adult bulk SNV (+20%),73.1824,1.0
+Adult bulk SNV (+20%),87.2324,1.0
+Adult bulk SNV (+20%),103.9798,1.0
+Adult bulk SNV (+20%),123.9425,1.0
+Adult bulk SNV (+20%),147.7378,1.0
+Adult bulk SNV (+20%),176.1014,1.0
+Adult bulk SNV (+20%),209.9104,1.0
+Adult bulk SNV (+20%),250.2102,1.0
+Adult bulk SNV (+20%),298.2471,1.0
+Adult bulk SNV (+20%),355.5064,1.0
+Adult bulk SNV (+20%),423.7587,1.0
+Adult bulk SNV (+20%),505.1145,1.0
+Adult bulk SNV (+20%),602.0894,1.0
+Adult bulk SNV (+20%),717.6822,1.0
+Adult bulk SNV (+20%),855.4673,1.0
+Adult bulk SNV (+20%),1019.7051,1.0
+Adult bulk SNV (+20%),1215.4743,1.0
+Adult bulk SNV (+20%),1448.8284,1.0
+Adult bulk SNV (+20%),1726.9833,1.0
+Adult bulk SNV (+20%),2058.5401,1.0
+Adult bulk SNV (+20%),2453.7511,1.0
+Adult bulk SNV (+20%),2924.8372,1.0
+Adult bulk SNV (+20%),3486.3652,1.0
+Adult bulk SNV (+20%),4155.6988,1.0
+Adult bulk SNV (+20%),4953.5352,1.0
+Adult bulk SNV (+20%),5904.5451,1.0
+Adult bulk SNV (+20%),7038.1356,1.0
+Adult bulk SNV (+20%),8389.3597,1.0
+Adult bulk SNV (+20%),10000.0,1.0
+"Adult bulk Indel (+35%, 500 mGy)",0.3162,0.01995
+"Adult bulk Indel (+35%, 500 mGy)",0.3769,0.02201
+"Adult bulk Indel (+35%, 500 mGy)",0.4493,0.02453
+"Adult bulk Indel (+35%, 500 mGy)",0.5356,0.02763
+"Adult bulk Indel (+35%, 500 mGy)",0.6384,0.03144
+"Adult bulk Indel (+35%, 500 mGy)",0.7609,0.03615
+"Adult bulk Indel (+35%, 500 mGy)",0.907,0.04201
+"Adult bulk Indel (+35%, 500 mGy)",1.0812,0.04932
+"Adult bulk Indel (+35%, 500 mGy)",1.2888,0.05847
+"Adult bulk Indel (+35%, 500 mGy)",1.5362,0.06999
+"Adult bulk Indel (+35%, 500 mGy)",1.8311,0.0845
+"Adult bulk Indel (+35%, 500 mGy)",2.1826,0.10285
+"Adult bulk Indel (+35%, 500 mGy)",2.6017,0.12602
+"Adult bulk Indel (+35%, 500 mGy)",3.1012,0.15524
+"Adult bulk Indel (+35%, 500 mGy)",3.6966,0.1919
+"Adult bulk Indel (+35%, 500 mGy)",4.4062,0.23747
+"Adult bulk Indel (+35%, 500 mGy)",5.2522,0.29335
+"Adult bulk Indel (+35%, 500 mGy)",6.2605,0.3605
+"Adult bulk Indel (+35%, 500 mGy)",7.4624,0.43901
+"Adult bulk Indel (+35%, 500 mGy)",8.8951,0.52744
+"Adult bulk Indel (+35%, 500 mGy)",10.6029,0.62231
+"Adult bulk Indel (+35%, 500 mGy)",12.6385,0.71789
+"Adult bulk Indel (+35%, 500 mGy)",15.0649,0.80673
+"Adult bulk Indel (+35%, 500 mGy)",17.9571,0.88136
+"Adult bulk Indel (+35%, 500 mGy)",21.4047,0.93658
+"Adult bulk Indel (+35%, 500 mGy)",25.5141,0.97149
+"Adult bulk Indel (+35%, 500 mGy)",30.4124,0.98967
+"Adult bulk Indel (+35%, 500 mGy)",36.2512,0.99714
+"Adult bulk Indel (+35%, 500 mGy)",43.2109,0.99943
+"Adult bulk Indel (+35%, 500 mGy)",51.5068,0.99992
+"Adult bulk Indel (+35%, 500 mGy)",61.3954,0.99999
+"Adult bulk Indel (+35%, 500 mGy)",73.1824,1.0
+"Adult bulk Indel (+35%, 500 mGy)",87.2324,1.0
+"Adult bulk Indel (+35%, 500 mGy)",103.9798,1.0
+"Adult bulk Indel (+35%, 500 mGy)",123.9425,1.0
+"Adult bulk Indel (+35%, 500 mGy)",147.7378,1.0
+"Adult bulk Indel (+35%, 500 mGy)",176.1014,1.0
+"Adult bulk Indel (+35%, 500 mGy)",209.9104,1.0
+"Adult bulk Indel (+35%, 500 mGy)",250.2102,1.0
+"Adult bulk Indel (+35%, 500 mGy)",298.2471,1.0
+"Adult bulk Indel (+35%, 500 mGy)",355.5064,1.0
+"Adult bulk Indel (+35%, 500 mGy)",423.7587,1.0
+"Adult bulk Indel (+35%, 500 mGy)",505.1145,1.0
+"Adult bulk Indel (+35%, 500 mGy)",602.0894,1.0
+"Adult bulk Indel (+35%, 500 mGy)",717.6822,1.0
+"Adult bulk Indel (+35%, 500 mGy)",855.4673,1.0
+"Adult bulk Indel (+35%, 500 mGy)",1019.7051,1.0
+"Adult bulk Indel (+35%, 500 mGy)",1215.4743,1.0
+"Adult bulk Indel (+35%, 500 mGy)",1448.8284,1.0
+"Adult bulk Indel (+35%, 500 mGy)",1726.9833,1.0
+"Adult bulk Indel (+35%, 500 mGy)",2058.5401,1.0
+"Adult bulk Indel (+35%, 500 mGy)",2453.7511,1.0
+"Adult bulk Indel (+35%, 500 mGy)",2924.8372,1.0
+"Adult bulk Indel (+35%, 500 mGy)",3486.3652,1.0
+"Adult bulk Indel (+35%, 500 mGy)",4155.6988,1.0
+"Adult bulk Indel (+35%, 500 mGy)",4953.5352,1.0
+"Adult bulk Indel (+35%, 500 mGy)",5904.5451,1.0
+"Adult bulk Indel (+35%, 500 mGy)",7038.1356,1.0
+"Adult bulk Indel (+35%, 500 mGy)",8389.3597,1.0
+"Adult bulk Indel (+35%, 500 mGy)",10000.0,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",0.3162,0.03472
+"Cord CD34+ SNV (+55%, 500 mGy)",0.3769,0.04023
+"Cord CD34+ SNV (+55%, 500 mGy)",0.4493,0.04709
+"Cord CD34+ SNV (+55%, 500 mGy)",0.5356,0.05568
+"Cord CD34+ SNV (+55%, 500 mGy)",0.6384,0.06646
+"Cord CD34+ SNV (+55%, 500 mGy)",0.7609,0.08006
+"Cord CD34+ SNV (+55%, 500 mGy)",0.907,0.09723
+"Cord CD34+ SNV (+55%, 500 mGy)",1.0812,0.11892
+"Cord CD34+ SNV (+55%, 500 mGy)",1.2888,0.14631
+"Cord CD34+ SNV (+55%, 500 mGy)",1.5362,0.18071
+"Cord CD34+ SNV (+55%, 500 mGy)",1.8311,0.22362
+"Cord CD34+ SNV (+55%, 500 mGy)",2.1826,0.27646
+"Cord CD34+ SNV (+55%, 500 mGy)",2.6017,0.34038
+"Cord CD34+ SNV (+55%, 500 mGy)",3.1012,0.41575
+"Cord CD34+ SNV (+55%, 500 mGy)",3.6966,0.50163
+"Cord CD34+ SNV (+55%, 500 mGy)",4.4062,0.59518
+"Cord CD34+ SNV (+55%, 500 mGy)",5.2522,0.69125
+"Cord CD34+ SNV (+55%, 500 mGy)",6.2605,0.78279
+"Cord CD34+ SNV (+55%, 500 mGy)",7.4624,0.8621
+"Cord CD34+ SNV (+55%, 500 mGy)",8.8951,0.9231
+"Cord CD34+ SNV (+55%, 500 mGy)",10.6029,0.96356
+"Cord CD34+ SNV (+55%, 500 mGy)",12.6385,0.9859
+"Cord CD34+ SNV (+55%, 500 mGy)",15.0649,0.99576
+"Cord CD34+ SNV (+55%, 500 mGy)",17.9571,0.99907
+"Cord CD34+ SNV (+55%, 500 mGy)",21.4047,0.99986
+"Cord CD34+ SNV (+55%, 500 mGy)",25.5141,0.99999
+"Cord CD34+ SNV (+55%, 500 mGy)",30.4124,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",36.2512,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",43.2109,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",51.5068,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",61.3954,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",73.1824,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",87.2324,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",103.9798,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",123.9425,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",147.7378,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",176.1014,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",209.9104,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",250.2102,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",298.2471,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",355.5064,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",423.7587,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",505.1145,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",602.0894,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",717.6822,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",855.4673,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",1019.7051,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",1215.4743,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",1448.8284,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",1726.9833,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",2058.5401,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",2453.7511,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",2924.8372,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",3486.3652,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",4155.6988,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",4953.5352,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",5904.5451,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",7038.1356,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",8389.3597,1.0
+"Cord CD34+ SNV (+55%, 500 mGy)",10000.0,1.0

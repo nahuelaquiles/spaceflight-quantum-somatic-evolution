@@ -1,0 +1,6 @@
+lineage,Ne,gen_per_yr,pulse_generations,pulse_eps_mu,delta_pi_over_pi0,P_surv_neutral_10gen,P_surv_pulsed_10gen,P_surv_neutral_100gen,P_surv_pulsed_100gen,P_surv_neutral_1000gen,P_surv_pulsed_1000gen,fixation_prob_neutral,coalescent_verdict
+"Bacteria (E. coli, Ne=1e8, 300 gen/yr)",100000000.0,300.0,300.0,0.25,3.7499971874965787e-07,0.1573,0.1634,0.0201,0.0219,0.0021,0.0025,5e-09,Collapsed into neutral noise (Delta_pi/pi0 < 1e-4)
+"Yeast (S. cerevisiae, Ne=1e7, 200 gen/yr)",10000000.0,200.0,200.0,0.25,2.4999875000430993e-06,0.1644,0.1556,0.0191,0.0198,0.0017,0.0022,5e-08,Collapsed into neutral noise (Delta_pi/pi0 < 1e-4)
+"Drosophila (Ne=1e6, 15 gen/yr)",1000000.0,15.0,15.0,0.25,1.8749929687755795e-06,0.1596,0.1671,0.0215,0.0214,0.0021,0.0023,5e-07,Collapsed into neutral noise (Delta_pi/pi0 < 1e-4)
+"Human germline (Ne=1e4, 0.04 gen/yr)",10000.0,0.04,1.0,0.25,1.249968750521857e-05,0.1578,0.1658,0.0177,0.0194,0.0016,0.0025,5e-05,Collapsed into neutral noise (Delta_pi/pi0 < 1e-4)
+"Conifer/Tree ring cohort (Ne=1e5, 0.02 gen/yr)",100000.0,0.02,1.0,0.25,1.2499968750079304e-06,0.1588,0.1656,0.0196,0.0204,0.0023,0.0014,5e-06,Collapsed into neutral noise (Delta_pi/pi0 < 1e-4)

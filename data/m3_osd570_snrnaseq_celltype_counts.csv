@@ -1,0 +1,21 @@
+contrast,cell_type,n_degs_padj_05,n_up,n_down
+I4-FP1,B Cell,743,555,188
+I4-FP1,CD14+ Monocyte,698,519,179
+I4-FP1,CD16+ Monocyte,748,369,379
+I4-FP1,CD4+ T Cell,615,427,188
+I4-FP1,CD8+ T Cell,668,467,201
+I4-FP1,Dendritic Cell,354,111,243
+I4-FP1,Natural Killer Cell,791,547,244
+I4-FP1,Other,746,655,91
+I4-FP1,Other T Cell,837,606,231
+I4-FP1,PBMC Pseudobulk,776,555,221
+I4-RP1,B Cell,786,373,413
+I4-RP1,CD14+ Monocyte,1205,565,640
+I4-RP1,CD16+ Monocyte,111,83,28
+I4-RP1,CD4+ T Cell,927,394,533
+I4-RP1,CD8+ T Cell,751,266,485
+I4-RP1,Dendritic Cell,126,110,16
+I4-RP1,Natural Killer Cell,351,250,101
+I4-RP1,Other,172,85,87
+I4-RP1,Other T Cell,211,163,48
+I4-RP1,PBMC Pseudobulk,945,384,561

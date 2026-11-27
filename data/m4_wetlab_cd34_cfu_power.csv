@@ -1,0 +1,7 @@
+design,endpoint,lambda_control_per_CFU,lambda_exposed_per_CFU,fold_change,power_at_50_CFUs_arm,power_at_100_CFUs_arm,CFUs_per_arm_80pct_alpha01,CFUs_per_arm_90pct_alpha01,est_30x_WGS_Gb_80pct_both_arms
+Ex vivo 100 mGy vs Sham (ID6/ID8 + SVs),Radiation-specific MMEJ deletions & SVs,0.15,0.45,3.0,0.6023,0.9242,73,93,13140.0
+Ex vivo 250 mGy vs Sham (ID6/ID8 + SVs),Radiation-specific MMEJ deletions & SVs,0.15,0.9,6.0,0.9988,1.0,19,24,3420.0
+Ex vivo 500 mGy vs Sham (Induced SNVs + Indels),De novo SNVs+indels above sham baseline,1.0,26.0,26.0,1.0,1.0,5,5,900.0
+Circadian DDR Nadir vs Peak at 500 mGy (+15.7% B^2 SVs/ID6),Direct test of Module 2 SAA x circadian gating,1.65,1.91,1.158,0.0549,0.1157,615,783,110700.0
+ISS 180 d (100 mSv) Paired Pre vs Post (ID6/ID8 + SVs),In vivo astronaut CD34+ CFU longitudinal,0.15,0.45,3.0,0.6023,0.9242,73,93,13140.0
+ISS 340 d (150 mSv) Paired Pre vs Post (ID6/ID8 + SVs),In vivo 1-yr mission CD34+ CFU longitudinal,0.15,0.6,4.0,0.9027,0.9981,39,50,7020.0

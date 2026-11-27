@@ -1,0 +1,316 @@
+{
+  "inspiration4": {
+    "osd569_cbc_stats": {
+      "abs_neut": {
+        "pre_mean": 3849.092,
+        "r1_mean": 3657.25,
+        "rec_mean": 3427.417,
+        "r1_vs_pre_pct": -4.98,
+        "rec_vs_pre_pct": -10.96,
+        "paired_t_r1_vs_pre": -2.05,
+        "paired_p_r1_vs_pre": 0.13274,
+        "paired_p_r1_vs_rec": 0.33432,
+        "circ_shift_p_1000": 0.7483,
+        "all_4_same_direction": false
+      },
+      "abs_lymph": {
+        "pre_mean": 2679.333,
+        "r1_mean": 1855.25,
+        "rec_mean": 2336.833,
+        "r1_vs_pre_pct": -30.76,
+        "rec_vs_pre_pct": -12.78,
+        "paired_t_r1_vs_pre": -2.005,
+        "paired_p_r1_vs_pre": 0.13862,
+        "paired_p_r1_vs_rec": 0.0454,
+        "circ_shift_p_1000": 0.1349,
+        "all_4_same_direction": false
+      },
+      "pct_neut": {
+        "pre_mean": 57.417,
+        "r1_mean": 57.125,
+        "rec_mean": 50.983,
+        "r1_vs_pre_pct": -0.51,
+        "rec_vs_pre_pct": -11.2,
+        "paired_t_r1_vs_pre": -0.086,
+        "paired_p_r1_vs_pre": 0.93696,
+        "paired_p_r1_vs_rec": 0.05228,
+        "circ_shift_p_1000": 0.9351,
+        "all_4_same_direction": false
+      },
+      "nlr": {
+        "pre_mean": 1.709,
+        "r1_mean": 1.965,
+        "rec_mean": 1.485,
+        "r1_vs_pre_pct": 14.99,
+        "rec_vs_pre_pct": -13.07,
+        "paired_t_r1_vs_pre": 1.325,
+        "paired_p_r1_vs_pre": 0.27712,
+        "paired_p_r1_vs_rec": 0.03767,
+        "circ_shift_p_1000": 0.4306,
+        "all_4_same_direction": false
+      }
+    },
+    "osd570_target_hits_FP1_padj05": 47,
+    "osd570_target_hits_RP1_padj05": 62,
+    "osd570_shared_FP1_RP1_targets": 24,
+    "osd570_sign_reversal_fraction": 0.9583,
+    "osd571_metabolomics_total": 656,
+    "osd571_metabolomics_padj05": 101,
+    "osd571_proteomics_total": 1765,
+    "osd571_proteomics_padj05": 59,
+    "osd571_stress_metabolites_found": [
+      {
+        "ID": "Inosine",
+        "logFC": 2.16016237644412,
+        "adj.P.Val": 0.000244573408643952
+      },
+      {
+        "ID": "Hypoxanthine",
+        "logFC": 1.336732694489,
+        "adj.P.Val": 0.0320753032069022
+      },
+      {
+        "ID": "Cortisol",
+        "logFC": 0.92089418915867,
+        "adj.P.Val": 0.10795156648149
+      },
+      {
+        "ID": "Kynurenine",
+        "logFC": -0.850869909074598,
+        "adj.P.Val": 0.132015488812784
+      },
+      {
+        "ID": "Cysteineglutathione Disulfide",
+        "logFC": -0.623199629550572,
+        "adj.P.Val": 0.351957406486891
+      },
+      {
+        "ID": "Biliverdin",
+        "logFC": 0.349121726696411,
+        "adj.P.Val": 0.510543327110369
+      },
+      {
+        "ID": "Hippuric Acid",
+        "logFC": -0.2521991353943,
+        "adj.P.Val": 0.727159129295117
+      },
+      {
+        "ID": "Uric Acid",
+        "logFC": -0.123558414412124,
+        "adj.P.Val": 0.833428319865858
+      },
+      {
+        "ID": "4-Hydroxyphenyllactate",
+        "logFC": -0.117573256553875,
+        "adj.P.Val": 0.856242342514013
+      }
+    ],
+    "osd571_stress_proteins_found": [
+      {
+        "Gene": "PF4",
+        "logFC": 1.44567063619363,
+        "adj.P.Val": 0.000457125715791809
+      },
+      {
+        "Gene": "TGFB1",
+        "logFC": 1.48319205302781,
+        "adj.P.Val": 0.00104492259978838
+      },
+      {
+        "Gene": "PF4V1",
+        "logFC": 1.75597565127006,
+        "adj.P.Val": 0.00253395291464625
+      },
+      {
+        "Gene": "PRDX2",
+        "logFC": 1.09522150081175,
+        "adj.P.Val": 0.00502542469537337
+      },
+      {
+        "Gene": "CARHSP1",
+        "logFC": 1.38461526149042,
+        "adj.P.Val": 0.0128781819352399
+      },
+      {
+        "Gene": "AHSP",
+        "logFC": 1.06534953248914,
+        "adj.P.Val": 0.0152713404191699
+      },
+      {
+        "Gene": "PPBP",
+        "logFC": 0.720938048176137,
+        "adj.P.Val": 0.0187088543458684
+      },
+      {
+        "Gene": "PRDX6",
+        "logFC": 0.840304061111243,
+        "adj.P.Val": 0.020232046702143
+      },
+      {
+        "Gene": "SOD3",
+        "logFC": -0.440631448009625,
+        "adj.P.Val": 0.111515268028998
+      },
+      {
+        "Gene": "LCAT",
+        "logFC": 0.768195660753241,
+        "adj.P.Val": 0.119992947224854
+      }
+    ]
+  },
+  "methylation": {
+    "gse276323_axiom1": {
+      "n_probes_valid": 776047,
+      "n_samples": 6,
+      "n_subjects": 2,
+      "within_subj_corr_min": 0.99653,
+      "between_subj_corr_max": 0.99271,
+      "concordant_T2_ge_05_count": 3171,
+      "concordant_T2_ge_05_reverted_T3_pct": 70.58,
+      "concordant_T2_ge_03_count": 10234,
+      "concordant_T2_ge_03_reverted_T3_pct": 66.66,
+      "median_reversion_pct_at_T3": 45.52,
+      "genomewide_d2_inter_subject_r": 0.0293,
+      "genomewide_d3_inter_subject_r": -0.1555,
+      "var_pct_subject_top50k": 75.76000213623047,
+      "var_pct_timepoint_top50k": 12.149999618530273,
+      "var_pct_resid_top50k": 12.09000015258789,
+      "var_pct_admin_sentrix_row_top50k": 10.59000015258789
+    },
+    "osd140_mars520_ground_isolation": {
+      "n_samples": 36,
+      "n_subjects": 6,
+      "timepoints_days": [
+        -7,
+        60,
+        168,
+        300,
+        512,
+        527
+      ],
+      "n_probes_grid": 48552,
+      "var_pct_subject_top20k": 64.43,
+      "var_pct_timepoint_top20k": 15.15,
+      "within_subj_timepoint_var_pct_4k": 32.54,
+      "within_subj_timepoint_circ_shift_p_1000": 0.003,
+      "max_timepoint_rms_delta_beta": 0.04298,
+      "max_timepoint_frac_probes_ge05": 0.20646
+    }
+  },
+  "human_ddr_and_wgbs": {
+    "axiom1_tpm": [
+      {
+        "sample": "PS001_t0",
+        "subject": "PS001",
+        "timepoint": "t0",
+        "MMEJ_geomean_TPM": 2.5799,
+        "cNHEJ_geomean_TPM": 7.4233,
+        "R_MMEJ_cNHEJ_TPM": 0.3475,
+        "POLQ_TPM": 0.0478,
+        "FKBP5_TPM": 5.3116,
+        "TSC22D3_TPM": 52.9738,
+        "XPA_TPM": 2.241,
+        "PER1_TPM": 14.9253
+      },
+      {
+        "sample": "PS001_t2",
+        "subject": "PS001",
+        "timepoint": "t2",
+        "MMEJ_geomean_TPM": 2.9082,
+        "cNHEJ_geomean_TPM": 7.7095,
+        "R_MMEJ_cNHEJ_TPM": 0.3772,
+        "POLQ_TPM": 0.0418,
+        "FKBP5_TPM": 4.7168,
+        "TSC22D3_TPM": 40.6391,
+        "XPA_TPM": 3.3815,
+        "PER1_TPM": 8.8779
+      },
+      {
+        "sample": "PS001_t3",
+        "subject": "PS001",
+        "timepoint": "t3",
+        "MMEJ_geomean_TPM": 2.935,
+        "cNHEJ_geomean_TPM": 8.6374,
+        "R_MMEJ_cNHEJ_TPM": 0.3398,
+        "POLQ_TPM": 0.0807,
+        "FKBP5_TPM": 4.699,
+        "TSC22D3_TPM": 28.8554,
+        "XPA_TPM": 4.5496,
+        "PER1_TPM": 5.7198
+      },
+      {
+        "sample": "PS004_t0",
+        "subject": "PS004",
+        "timepoint": "t0",
+        "MMEJ_geomean_TPM": 1.8067,
+        "cNHEJ_geomean_TPM": 4.3955,
+        "R_MMEJ_cNHEJ_TPM": 0.411,
+        "POLQ_TPM": 0.0274,
+        "FKBP5_TPM": 1.8812,
+        "TSC22D3_TPM": 25.8992,
+        "XPA_TPM": 1.5568,
+        "PER1_TPM": 5.5104
+      },
+      {
+        "sample": "PS004_t2",
+        "subject": "PS004",
+        "timepoint": "t2",
+        "MMEJ_geomean_TPM": 2.2993,
+        "cNHEJ_geomean_TPM": 4.7885,
+        "R_MMEJ_cNHEJ_TPM": 0.4802,
+        "POLQ_TPM": 0.0436,
+        "FKBP5_TPM": 2.1053,
+        "TSC22D3_TPM": 27.183,
+        "XPA_TPM": 1.329,
+        "PER1_TPM": 5.9074
+      },
+      {
+        "sample": "PS004_t3",
+        "subject": "PS004",
+        "timepoint": "t3",
+        "MMEJ_geomean_TPM": 1.5137,
+        "cNHEJ_geomean_TPM": 3.8086,
+        "R_MMEJ_cNHEJ_TPM": 0.3974,
+        "POLQ_TPM": 0.0314,
+        "FKBP5_TPM": 1.898,
+        "TSC22D3_TPM": 31.234,
+        "XPA_TPM": 1.3315,
+        "PER1_TPM": 7.0985
+      }
+    ],
+    "jaxa_cfrna_ratios": {
+      "Pre": {
+        "MMEJ_geomean": 58.434,
+        "cNHEJ_geomean": 196.502,
+        "R_MMEJ_cNHEJ": 0.2974,
+        "POLQ_mean": 16.0,
+        "XPA_mean": 124.353,
+        "FKBP5_mean": 359.588
+      },
+      "Flight": {
+        "MMEJ_geomean": 64.051,
+        "cNHEJ_geomean": 229.785,
+        "R_MMEJ_cNHEJ": 0.2787,
+        "POLQ_mean": 22.458,
+        "XPA_mean": 77.458,
+        "FKBP5_mean": 236.958
+      },
+      "Post": {
+        "MMEJ_geomean": 44.467,
+        "cNHEJ_geomean": 161.95,
+        "R_MMEJ_cNHEJ": 0.2746,
+        "POLQ_mean": 12.348,
+        "XPA_mean": 94.304,
+        "FKBP5_mean": 254.217
+      }
+    },
+    "osd105_wgbs": {
+      "n_tiles_total": 2598,
+      "n_dmrs_q05": 374,
+      "n_dmrs_q01": 224,
+      "n_dmrs_q05_abs_diff_ge10": 141,
+      "median_meth_diff_pct": 0.074,
+      "mean_meth_diff_pct": -0.005
+    }
+  }
+}

@@ -1,0 +1,8 @@
+assay_scenario,basal_f_mut_per_bp,relative_shift_pct,M_req_events_per_arm,consensus_Gb_per_arm_80pct,raw_seq_Tb_both_arms_15x,feasibility
+Adult PBMC bulk SNVs: 100 mGy (+0.8% over basal),2e-07,0.8,366426.2,1832.13,54.964,Impractical (>50 Tb raw)
+Adult PBMC bulk SNVs: 500 mGy (+4.0% over basal),2e-07,4.0,14889.3,74.45,2.233,Feasible (<5 Tb)
+"Adult PBMC bulk SNVs: 10% shift (e.g., severe stress)",2e-07,10.0,2451.2,12.26,0.368,Feasible (<5 Tb)
+Adult PBMC bulk SNVs: 20% shift (optimistic),2e-07,20.0,641.0,3.21,0.096,Feasible (<5 Tb)
+Adult PBMC bulk Indels/MMEJ: 500 mGy (+35% over basal),1.5e-08,35.0,222.8,14.85,0.446,Feasible (<5 Tb)
+Cord-blood CD34+ low-basal SNVs: 500 mGy (+55% over basal),1.5e-08,55.0,97.3,6.49,0.195,Feasible (<5 Tb)
+Cord-blood CD34+ low-basal SNVs: 100 mGy (+11% over basal),1.5e-08,11.0,2035.2,135.68,4.07,Feasible (<5 Tb)

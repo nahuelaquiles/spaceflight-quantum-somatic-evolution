@@ -1,0 +1,7 @@
+pdb_id,complex,protein_chain,catalytic_asps,cat_asp_OD_dist_A,primer_C3_to_dNTP_Pa_A,nascent_WC_RDA_A,basic_MG_hbonds_n1_to_n5,basic_MG_hbonds_n6_to_n10,altLoc_notes
+3NCI,RB69 gp43 (B-fam.),A,"D411,D623",2.988,4.106,2.638,1,0,single conformer
+3IAY,S. cerevisiae Pol delta,A,"D608,D764",3.522,4.07,2.656,4,0,single conformer
+6TNY,H. sapiens Pol delta-PCNA,A,"D602,D757",4.345,4.371,3.247,0,0,single conformer
+1LV5,G. stearoth. Pol I,A,"D653,D830",3.391,3.478,2.645,2,0,single conformer
+1LV5,G. stearoth. Pol I,B,"D653,D830",3.185,4.258,2.784,3,0,single conformer
+2HQA,E. coli Pol III alpha (apo),A,"D401,D403,D555",3.041,,,0,0,single conformer

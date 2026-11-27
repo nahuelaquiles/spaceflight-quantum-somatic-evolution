@@ -1,0 +1,44 @@
+{
+  "poisson": {
+    "D_day_uGy": 400.0,
+    "D_orbit_uGy": 25.778,
+    "A_nuc_um2": 50.265,
+    "n_bar_proton_per_orbit": 0.008087,
+    "P0_proton_per_orbit_pct": 99.1945,
+    "mean_days_per_proton_hit": 7.969,
+    "n_bar_HZE_per_orbit": 2.695769590351043e-06,
+    "mean_years_per_HZE_hit": 65.45
+  },
+  "iss_ephemeris": {
+    "n_oem_points": 5404,
+    "span_days": 15.0,
+    "mean_alt_km": 424.68,
+    "mean_v_kms": 7.6591,
+    "B_ecc_min_uT": 19.74,
+    "dominant_Rc_period_min": 46.49,
+    "Rc_PSD_ratio_46min_vs_93min": 9775.21,
+    "mean_daily_saa_passes_fringe_22p5uT": 10.8,
+    "mean_daily_saa_passes_core_20p6uT": 6.13,
+    "mean_8h_saa_fringe_pct": 52.7,
+    "mean_8h_saa_core_pct": 52.93,
+    "peak_saa_fringe_uGy_h": 430.3,
+    "peak_saa_core_uGy_h": 961.3,
+    "SR_drift_us_per_day": -28.197,
+    "GR_drift_us_per_day": 3.759,
+    "Net_proper_time_us_per_day": -24.438,
+    "Net_340d_ms": -8.309
+  },
+  "solar_wind": {
+    "noaa_months_analyzed": 720,
+    "noaa_dominant_solar_cycle_years": 12.0,
+    "omni2_days_2021_2024": 1461,
+    "omni2_mean_Vsw_kms": 418.6,
+    "omni2_mean_IMFB_nT": 5.59,
+    "bartels_peak_Vsw_days": 28.1,
+    "bartels_peak_ParkerVB_days": 28.1,
+    "detrended_Vsw_vs_IMFB_r": 0.0949,
+    "detrended_Vsw_vs_IMFB_p_param": 0.000282734218436725,
+    "detrended_Vsw_vs_IMFB_p_Fourier_1000": 0.027,
+    "detrended_Vsw_vs_IMFB_p_CircShift_1000": 0.018
+  }
+}
