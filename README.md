@@ -1,11 +1,11 @@
 # Spaceflight Quantum Tunneling, Circadian Microdosimetry, and Stem-Cell Selection
 
-**Author:** Nahuel Aquiles Garcia (Independent Researcher)  
+**Author:** Nahuel Aquiles Garcia (GECORP, Argentina; Department of Clinical Biochemistry, Aalborg University Hospital, Denmark)  
 **Builds on:** Garcia, N. A. *DNA as a quantum system in evolution*. *PLOS ONE* **21**(3), e0344520 (2026). doi: `10.1371/journal.pone.0344520`
 
 ## Overview
 
-This repository contains the complete, deterministic, end-to-end computational pipeline, curated output tables, publication figures, automated verification suite, and LaTeX manuscript source for:
+This repository contains the complete, deterministic, end-to-end computational pipeline, curated output tables, publication figures, automated verification suite, LaTeX manuscript source, and standalone Supplementary Information source for:
 
 > **Spaceflight quantum tunneling, circadian microdosimetry, and stem-cell selection couple cosmic physics to somatic aging and evolution**
 
@@ -22,6 +22,7 @@ Every theoretical calculation, open-quantum simulation, orbital ephemeris integr
 ```text
 .
 ├── manuscript.tex                        # Nature Communications-formatted LaTeX manuscript
+├── Supplementary_Information.tex         # Standalone Supplementary Notes 1–5 (Eqs. S1–S33, Supp. Tables 1–8)
 ├── references.bib                        # Verified primary BibTeX bibliography
 ├── requirements.txt                      # Pinned Python dependencies (including openpyxl)
 ├── assets/                               # All 6 publication figures (300 DPI PNG + vector SVG)
@@ -65,9 +66,10 @@ python3 scripts/05_generate_figures.py
 python3 scripts/07_audit_manuscript_numbers.py
 ```
 
-### 4. Compile the Manuscript PDF
+### 4. Compile the Manuscript and Supplementary Information PDFs
 ```bash
 pdflatex manuscript.tex && bibtex manuscript && pdflatex manuscript.tex && pdflatex manuscript.tex
+pdflatex Supplementary_Information.tex && pdflatex Supplementary_Information.tex
 ```
 
 ## License
