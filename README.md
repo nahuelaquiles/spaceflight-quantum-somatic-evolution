@@ -34,7 +34,6 @@ The study corroborates the overarching hypothesis that cosmic and spaceflight ph
 spaceflight-quantum-somatic-evolution/
 ├── manuscript.tex                         # Nature Communications LaTeX source
 ├── references.bib                         # Verified 38-entry BibTeX bibliography
-├── manuscript.pdf                         # Compiled 20-page typeset manuscript
 ├── README.md                              # Reproducibility guide (this file)
 ├── requirements.txt                       # Pinned Python 3 dependencies
 ├── LICENSE                                # MIT License
@@ -49,7 +48,7 @@ spaceflight-quantum-somatic-evolution/
 │   ├── 06_cross_audit_verify.py           # Cross-module summary audit
 │   └── 07_audit_manuscript_numbers.py     # Independent first-principles math & manuscript verifier
 ├── data/                                  # 43 deterministic curated CSV/JSON tables
-└── assets/                                # 6 publication figures (.png + .svg pairs)
+└── assets/                                # 6 publication figures (.png + .svg pairs; compile manuscript.pdf via pdflatex)
 ```
 
 ---
