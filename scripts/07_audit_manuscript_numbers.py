@@ -200,6 +200,10 @@ def main():
     core_242 = m2_circ[(np.isclose(m2_circ["tau_circ_h"], 24.2)) & (m2_circ["saa_regime"].str.contains("core", case=False)) & (np.isclose(m2_circ["A_circ"], 0.50))].iloc[0]
     check_close("Primary 24.0 h Core SAA A=0.50 linear DSB mod (%)", core_24["DSB_peak_to_trough_pct"], 6.12, rtol=5e-3)
     check_close("Primary 24.0 h Core SAA A=0.50 quadratic B2 mod (%)", core_24["Misrepair_B2_peak_to_trough_pct"], 18.22, rtol=5e-3)
+    check("Primary 24.0 h Core SAA linear I1 phases = 15.0 / 8.0 h UTC",
+          math.isclose(float(core_24["worst_DSB_I1_phase_utc_h"]), 15.0) and math.isclose(float(core_24["best_DSB_I1_phase_utc_h"]), 8.0))
+    check("Primary 24.0 h Core SAA quadratic I2 phases = 14.0 / 7.0 h UTC",
+          math.isclose(float(core_24["worst_B2_I2_phase_utc_h"]), 14.0) and math.isclose(float(core_24["best_B2_I2_phase_utc_h"]), 7.0))
     check_close("Sensitivity 24.2 h Core SAA A=0.50 quadratic B2 mod (%)", core_242["Misrepair_B2_peak_to_trough_pct"], 15.56, rtol=5e-3)
     check_close("OMNI2 Bartels peak (d)", sw["bartels_peak_Vsw_days"], 28.1, rtol=1e-2)
     check_close("OMNI2 Vsw AR(1) spectral p", sw["bartels_Vsw_AR1_spectral_p_1000"], 0.036, rtol=2e-2)
@@ -237,9 +241,12 @@ def main():
     check_close("OSD-104 soleus R_MMEJ/cNHEJ fold change", sol["R_fold_change"], 1.1384, rtol=2e-3)
     check_close("OSD-104 soleus Mann-Whitney p", sol["wilcox_p"], 0.0021645, rtol=2e-3)
     check_close("OSD-105 TA Mann-Whitney p", ta["wilcox_p"], 0.3939, rtol=2e-3)
-    check_close("Formal Soleus-vs-TA interaction log2 DiD", m3_inter["interaction_log2_did"], 0.2432, rtol=5e-3)
-    check_close("Formal Soleus-vs-TA interaction lm p", m3_inter["interaction_lm_p"], 0.003655, rtol=1e-2)
-    check_close("Formal Soleus-vs-TA interaction perm p", m3_inter["interaction_perm_p_10000"], 0.0036, rtol=5e-2)
+    check_close("Paired Soleus-vs-TA interaction log2 DiD", m3_inter["interaction_log2_did"], 0.2432, rtol=5e-3)
+    check("Paired Soleus-vs-TA animal design (6 FLT vs 6 GC, df=10, C(12,6)=924)",
+          int(m3_inter["n_animals_flt"]) == 6 and int(m3_inter["n_animals_gc"]) == 6 and
+          int(m3_inter["interaction_df_paired"]) == 10 and int(m3_inter["interaction_exact_animal_perm_total"]) == 924)
+    check_close("Paired Soleus-vs-TA Student t-test p", m3_inter["interaction_student_p"], 0.011489, rtol=1e-2)
+    check_close("Paired Soleus-vs-TA exact 924-perm p", m3_inter["interaction_exact_animal_perm_p"], 0.0021645, rtol=1e-2)
 
     # Module 4 + Exact Phase Diagram Arithmetic Invariance
     check_close("Miyake min delta_pi/pi0", m4_miyake["delta_pi_over_pi0"].min(), 3.75e-7, rtol=2e-2, atol=0.0)
@@ -259,7 +266,7 @@ def main():
     check("Exact conditional Poisson CD34+ CFU n80 values match [1, 22, 44, 80, 472]",
           all(x in set(m4_cfu["CFUs_per_arm_80pct_exact_alpha01"].astype(int)) for x in [1, 22, 44, 80, 472]),
           f"vals={sorted(m4_cfu['CFUs_per_arm_80pct_exact_alpha01'].astype(int).tolist())}")
-    check("Inter-donor NB overdispersion n80 values match [2, 31, 54, 91, 675]",
+    check("Independent-CFU NB overdispersion n80 values match [2, 31, 54, 91, 675]",
           all(x in set(m4_cfu["CFUs_per_arm_80pct_NB_phi025"].astype(int)) for x in [2, 31, 54, 91, 675]),
           f"vals={sorted(m4_cfu['CFUs_per_arm_80pct_NB_phi025'].astype(int).tolist())}")
     check_close("Bulk duplex adult 100 mGy Gb/arm", m4_dup["consensus_Gb_per_arm_80pct"].max(), 1832.13, rtol=2e-3)
@@ -306,6 +313,35 @@ def main():
     check("Zero hardcoded sandbox paths in manuscript.tex", forbidden_prefix not in tex)
     repo_url = "https://github.com/nahuelaquiles/spaceflight-quantum-somatic-evolution"
     check("Live GitHub repository URL cited in manuscript.tex", repo_url in tex, repo_url)
+
+    print("\n" + "=" * 80)
+    print("4. SUPPLEMENTARY INFORMATION LATEX & EQUATION CONSISTENCY AUDIT")
+    print("=" * 80)
+    supp_path = REPO_ROOT / "Supplementary_Information.tex"
+    check("Supplementary_Information.tex exists", supp_path.exists())
+    if supp_path.exists():
+        stex = supp_path.read_text(encoding="utf-8")
+        s_labels = set(re.findall(r"\\label\{([^}]+)\}", stex))
+        s_refs = set()
+        for m in re.findall(r"\\(?:eq)?ref\{([^}]+)\}", stex):
+            for k in m.split(","):
+                s_refs.add(k.strip())
+        s_missing = s_refs - s_labels
+        check("All Supplementary \\eqref/\\ref targets exist", len(s_missing) == 0,
+              f"refs={len(s_refs)}, missing={s_missing}")
+        s_we = re.findall(r"\b(?:we|We|our|Our)\b", stex)
+        check("Zero first-person plural (we/our) tokens in Supplementary_Information.tex", len(s_we) == 0, f"hits={s_we}")
+        s_prereg = re.findall(r"pre-register", stex, flags=re.IGNORECASE)
+        check("Zero unsubstantiated 'pre-registered' claims in Supplementary_Information.tex", len(s_prereg) == 0, f"hits={s_prereg}")
+        check("Zero hardcoded sandbox paths in Supplementary_Information.tex", forbidden_prefix not in stex)
+        check("Note 1.5 documents isotope frequency scaling nu_D = nu_H * sqrt(m_H/m_D)",
+              "\\sqrt{m_H / m_D}" in stex and "nu_D^\\ddagger" in stex)
+        check("Supp. Table 3 separates I1 (15.0/8.0) and I2 (14.0/7.0) UTC phases",
+              "15.0/8.0" in stex and "14.0/7.0" in stex)
+        check("Note 3.2 reports paired animal-level interaction (t = 3.088, p = 0.0115, exact 924 perm p = 0.00216)",
+              "3.088" in stex and "0.0115" in stex and "924" in stex and "0.00216" in stex)
+        check("Note 4.3 explicitly states independent-CFU approximate scope of Eq. S33",
+              "approximate independent-CFU" in stex and "donor-level" in stex)
 
     snap_path = Path("/tmp/pre_rerun_hashes.json")
     if snap_path.exists():

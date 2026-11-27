@@ -7,8 +7,8 @@
 #   - Compute exploratory 4-gene MMEJ (Polq, Parp1, Lig3, Xrcc1) vs 4-gene cNHEJ (Xrcc5, Xrcc6, Prkdc, Lig4)
 #     geometric-mean transcript ratio from DESeq2 size-factor-normalized counts (gene-length constants cancel
 #     in Space Flight / Ground Control fold changes of the geometric-mean ratio).
-#   - Perform a formal tissue-by-condition interaction test (linear model + 10,000-permutation difference-in-differences)
-#     comparing the log2(R_MMEJ/cNHEJ) flight response in Soleus vs. Tibialis Anterior.
+#   - Perform a formal paired within-animal tissue-by-condition interaction test (paired-difference Student/Welch t-test
+#     and exact C(12,6)=924 animal-level permutation) across the 12 mice contributing both Soleus and Tibialis Anterior.
 
 suppressPackageStartupMessages({
   library(DESeq2)
@@ -151,40 +151,60 @@ all_targets <- bind_rows(r104$targets, r105$targets)
 all_samples <- bind_rows(r104$samples, r105$samples)
 all_summary <- bind_rows(r104$summary, r105$summary)
 
-# Formal tissue-by-condition interaction test on log2(R_MMEJ_cNHEJ)
+# Formal within-animal paired tissue-by-condition interaction test on log2(R_MMEJ_cNHEJ)
+# In Rodent Research-1, the exact same 12 mice (Flight: M23-M28; Ground: M33-M38) contribute
+# both soleus (OSD-104) and tibialis anterior (OSD-105). The experimental unit is the animal.
 all_samples$log2_R <- log2(all_samples$R_MMEJ_cNHEJ)
+all_samples$mouse_id <- sub(".*_(M[0-9]+)$", "\\1", all_samples$sample_id)
 all_samples$tissue_f <- factor(all_samples$tissue, levels = c("Mouse_Tibialis_Anterior", "Mouse_Soleus"))
 all_samples$cond_f <- factor(all_samples$condition, levels = c("Ground.Control", "Space.Flight"))
-fit_int <- lm(log2_R ~ tissue_f * cond_f, data = all_samples)
-coef_mat <- summary(fit_int)$coefficients
-int_row <- coef_mat["tissue_fMouse_Soleus:cond_fSpace.Flight", ]
 
-# Exact within-tissue permutation test (10,000 permutations) on difference-in-differences
 sol_df <- all_samples[all_samples$tissue == "Mouse_Soleus", ]
 ta_df <- all_samples[all_samples$tissue == "Mouse_Tibialis_Anterior", ]
-obs_did <- (mean(sol_df$log2_R[sol_df$condition == "Space.Flight"]) - mean(sol_df$log2_R[sol_df$condition == "Ground.Control"])) -
-           (mean(ta_df$log2_R[ta_df$condition == "Space.Flight"]) - mean(ta_df$log2_R[ta_df$condition == "Ground.Control"]))
+paired_df <- merge(
+  sol_df[, c("mouse_id", "condition", "log2_R")],
+  ta_df[, c("mouse_id", "condition", "log2_R")],
+  by = c("mouse_id", "condition"),
+  suffixes = c("_soleus", "_ta")
+)
+stopifnot(nrow(paired_df) == 12)
+paired_df$delta_sol_minus_ta <- paired_df$log2_R_soleus - paired_df$log2_R_ta
 
-n_perm <- 10000
-perm_did <- numeric(n_perm)
-for (k in seq_len(n_perm)) {
-  p_sol <- sample(sol_df$condition)
-  p_ta <- sample(ta_df$condition)
-  perm_did[k] <- (mean(sol_df$log2_R[p_sol == "Space.Flight"]) - mean(sol_df$log2_R[p_sol == "Ground.Control"])) -
-                 (mean(ta_df$log2_R[p_ta == "Space.Flight"]) - mean(ta_df$log2_R[p_ta == "Ground.Control"]))
-}
-perm_p_2s <- (1 + sum(abs(perm_did) >= abs(obs_did))) / (n_perm + 1)
+flt_delta <- paired_df$delta_sol_minus_ta[paired_df$condition == "Space.Flight"]
+gc_delta <- paired_df$delta_sol_minus_ta[paired_df$condition == "Ground.Control"]
+obs_did <- mean(flt_delta) - mean(gc_delta)
+
+# Balanced animal-blocked split-plot / paired-difference two-sample Student t-test (df = 10)
+tt_stud <- t.test(flt_delta, gc_delta, var.equal = TRUE)
+tt_welch <- t.test(flt_delta, gc_delta, var.equal = FALSE)
+
+# Exact permutation test over all C(12, 6) = 924 animal-level condition assignments
+all_deltas <- paired_df$delta_sol_minus_ta
+combs <- combn(seq_along(all_deltas), length(flt_delta))
+perm_dids <- apply(combs, 2, function(idx) mean(all_deltas[idx]) - mean(all_deltas[-idx]))
+n_ge <- sum(abs(perm_dids) >= abs(obs_did) - 1e-12)
+exact_perm_p <- n_ge / ncol(combs)
 
 interaction_df <- data.frame(
-  contrast = "Soleus_vs_TA_x_SpaceFlight_vs_GroundControl",
-  metric = "log2(R_MMEJ_cNHEJ)_DESeq2_sizefactor_4v4",
+  contrast = "Soleus_vs_TA_x_SpaceFlight_vs_GroundControl_PairedAnimal",
+  metric = "within_animal_delta_log2(R_MMEJ_cNHEJ)_DESeq2_sizefactor_4v4",
+  n_animals_flt = length(flt_delta),
+  n_animals_gc = length(gc_delta),
   soleus_log2_diff = mean(sol_df$log2_R[sol_df$condition == "Space.Flight"]) - mean(sol_df$log2_R[sol_df$condition == "Ground.Control"]),
   ta_log2_diff = mean(ta_df$log2_R[ta_df$condition == "Space.Flight"]) - mean(ta_df$log2_R[ta_df$condition == "Ground.Control"]),
-  interaction_log2_did = as.numeric(int_row["Estimate"]),
-  interaction_se = as.numeric(int_row["Std. Error"]),
-  interaction_t = as.numeric(int_row["t value"]),
-  interaction_lm_p = as.numeric(int_row["Pr(>|t|)"]),
-  interaction_perm_p_10000 = perm_p_2s,
+  flt_within_animal_delta_mean = mean(flt_delta),
+  flt_within_animal_delta_sd = sd(flt_delta),
+  gc_within_animal_delta_mean = mean(gc_delta),
+  gc_within_animal_delta_sd = sd(gc_delta),
+  interaction_log2_did = obs_did,
+  interaction_se = as.numeric(tt_stud$stderr),
+  interaction_t_paired = as.numeric(tt_stud$statistic),
+  interaction_df_paired = as.numeric(tt_stud$parameter),
+  interaction_student_p = as.numeric(tt_stud$p.value),
+  interaction_welch_p = as.numeric(tt_welch$p.value),
+  interaction_exact_animal_perm_ge = n_ge,
+  interaction_exact_animal_perm_total = ncol(combs),
+  interaction_exact_animal_perm_p = exact_perm_p,
   stringsAsFactors = FALSE
 )
 
@@ -195,5 +215,5 @@ write_csv(interaction_df, file.path(OUT_DIR, "m3_rodent_tissue_interaction.csv")
 
 cat("\n=== Summary of Segregated Rodent DESeq2 & R_MMEJ/cNHEJ ===\n")
 print(all_summary)
-cat("\n=== Formal Tissue x Condition Interaction Test (Soleus vs TA) ===\n")
+cat("\n=== Formal Within-Animal Paired Tissue x Condition Interaction Test (Soleus vs TA, N=12 mice) ===\n")
 print(interaction_df)

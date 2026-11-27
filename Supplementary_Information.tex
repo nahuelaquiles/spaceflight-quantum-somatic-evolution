@@ -50,8 +50,8 @@ $^{*}$Corresponding author. Email: \href{mailto:gecorpinfo@gmail.com}{gecorpinfo
 \begin{itemize}\setlength{\itemsep}{2pt}
     \item \textbf{Supplementary Note 1:} Open-quantum master equations, Haberkorn spin dynamics, 3D antioxidant reaction-diffusion, asymmetric Eckart tunneling, and PDB conformer-unpacked auditing (Eqs.~\eqref{eq:s_constants}--\eqref{eq:s_strain}; Supplementary Tables~1--2).
     \item \textbf{Supplementary Note 2:} LEO Poisson track microdosimetry, J2000-to-ECEF coordinate transform, IGRF-13 eccentric-dipole SAA envelopes, relativistic proper time, true-UTC circadian DDR ODE, and heliospheric AR(1)/Fourier spectral null models (Eqs.~\eqref{eq:s_poisson}--\eqref{eq:s_ar1}; Supplementary Table~3).
-    \item \textbf{Supplementary Note 3:} Exact two-phase Kendall branching and finite-$N$ Wright--Fisher LT-HSC kinetics, open multi-omics variance partitioning, strictly segregated native R \texttt{DESeq2}, formal tissue $\times$ condition interaction testing, and data quarantine registry (Eqs.~\eqref{eq:s_kendall_p0}--\eqref{eq:s_did}; Supplementary Tables~4--5).
-    \item \textbf{Supplementary Note 4:} Dual-gate evolutionary phase space, Miyake AD~774/775 coalescent dilution, exact two-sided conditional Poisson power, inter-donor negative-binomial overdispersion sensitivity, and bulk duplex sequencing bounds (Eqs.~\eqref{eq:s_dualgate}--\eqref{eq:s_duplex}; Supplementary Tables~6--7).
+    \item \textbf{Supplementary Note 3:} Exact two-phase Kendall branching and finite-$N$ Wright--Fisher LT-HSC kinetics, open multi-omics variance partitioning, strictly segregated native R \texttt{DESeq2}, paired within-animal tissue $\times$ condition interaction testing, and data quarantine registry (Eqs.~\eqref{eq:s_kendall_p0}--\eqref{eq:s_did}; Supplementary Tables~4--5).
+    \item \textbf{Supplementary Note 4:} Dual-gate evolutionary phase space, Miyake AD~774/775 coalescent dilution, exact two-sided conditional Poisson power, approximate independent-CFU negative-binomial overdispersion sensitivity, and bulk duplex sequencing bounds (Eqs.~\eqref{eq:s_dualgate}--\eqref{eq:s_duplex}; Supplementary Tables~6--7).
     \item \textbf{Supplementary Note 5:} Pinned software environment, deterministic execution protocol, and equation-to-script traceability map (Supplementary Table~8).
 \end{itemize}
 \vspace{6pt}
@@ -134,13 +134,13 @@ N_{\text{src}}(1\,\mu\text{m}) = \left\lceil \frac{0.05\text{ nM}}{\Delta C_{\te
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Full 3D spherical antioxidant reaction-diffusion summary across buffering states and radical-pair source intensities} (from \texttt{data/m1\_antioxidant\_buffering\_summary.csv}).}
+\caption{\textbf{Full 3D spherical antioxidant reaction-diffusion summary across buffering states and radical-pair source intensities} (from \texttt{data/m1\_antioxidant\_buffering\_summary.csv}). The final column reports the number of equivalent sources of each row's stated flux case required by linear superposition to reach $1\%$ of basal $\mathrm{H_2O_2}$ ($0.05\text{ nM}$) at $1\,\mu\text{m}$ (e.g., $580$ single RPs for the single-RP row; $6$ clusters for the $100$-RP row).}
 \label{tab:s1_buffering}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}X r r r r r}
 \toprule
-\textbf{Buffering ($\lambda_{\mathrm{H_2O_2}}$)} & \textbf{Source Flux Case} & $\bm{\Delta C(1\,\text{nm})}$ \textbf{(nM)} & $\bm{\Delta C(1\,\mu\text{m})}$ \textbf{(nM)} & \textbf{\% Basal ($1\,\mu\text{m}$)} & $\bm{r_{\text{crit}}}$ \textbf{(nm)} & \textbf{Src ($1\,\mu\text{m}$)} \\
+\textbf{Buffering ($\lambda_{\mathrm{H_2O_2}}$)} & \textbf{Source Flux Case} & $\bm{\Delta C(1\,\text{nm})}$ \textbf{(nM)} & $\bm{\Delta C(1\,\mu\text{m})}$ \textbf{(nM)} & \textbf{\% Basal ($1\,\mu\text{m}$)} & $\bm{r_{\text{crit}}}$ \textbf{(nm)} & \textbf{Eq.\ Case Srcs} \\
 \midrule
 Low ($2\text{ mM}$ GSH, $2,408.9\text{ nm}$) & Single RP ($\Delta Q = 2.5\text{ s}^{-1}$) & 0.2201 & $1.454 \times 10^{-4}$ & 0.0029 & 4.397 & 344 \\
 Low ($2\text{ mM}$ GSH, $2,408.9\text{ nm}$) & 100 RPs ($250\text{ s}^{-1}$) & 22.014 & $1.454 \times 10^{-2}$ & 0.2908 & 376.71 & 4 \\
@@ -158,7 +158,12 @@ High ($10\text{ mM}$ GSH, $535.3\text{ nm}$) & $10^4$ RPs ($2.5\times 10^4\text{
 \end{table}
 
 \subsection*{1.5 Asymmetric 1D Eckart $3'$-OH PCPT tunneling and active-site strain coupling}
-For forward barrier $V_1 = 0.65\text{ eV}$, reverse barrier $V_2 = 0.75\text{ eV}$ ($\Delta E = V_1 - V_2 = -0.10\text{ eV}$), particle mass $m \in \{m_H = 1.007825\text{ u}, m_D = 2.014102\text{ u}\}$, and imaginary barrier frequency $\nu^\ddagger$, the Eckart width parameter $L$, effective barrier parameter $B_{\text{pot}}$, and dimensionless discriminant $\Delta_{\text{disc}}$ are
+For forward barrier $V_1 = 0.65\text{ eV}$, reverse barrier $V_2 = 0.75\text{ eV}$ ($\Delta E = V_1 - V_2 = -0.10\text{ eV}$), particle mass $m \in \{m_H = 1.007825\text{ u}, m_D = 2.014102\text{ u}\}$, and imaginary barrier frequency $\nu^\ddagger$ (supplied in $\text{cm}^{-1}$ and converted to $\text{s}^{-1}$ via $\nu^\ddagger_{\text{s}^{-1}} = 100\,c\,\tilde{\nu}^\ddagger$ before evaluation), the Born--Oppenheimer barrier curvature is held fixed under H$\to$D isotope substitution so that
+\begin{equation}
+\nu_D^\ddagger = \nu_H^\ddagger \sqrt{m_H / m_D}
+\qquad \text{(e.g., } \tilde{\nu}_H^\ddagger = 900.0\text{ cm}^{-1} \implies \tilde{\nu}_D^\ddagger = 636.64\text{ cm}^{-1}\text{)}. \label{eq:s_isotope_freq}
+\end{equation}
+The Eckart width parameter $L$, effective barrier parameter $B_{\text{pot}}$, and dimensionless discriminant $\Delta_{\text{disc}}$ are
 \begin{equation}
 L = \frac{1}{\nu^\ddagger}\frac{\sqrt{2 V_1 V_2 / m}}{\sqrt{V_1} + \sqrt{V_2}}, \qquad
 B_{\text{pot}} = \left(\sqrt{V_1} + \sqrt{V_2}\right)^2, \qquad
@@ -169,7 +174,7 @@ Defining $2\pi a(E) = (L/\hbar)\sqrt{2 m E}$, $2\pi b(E) = (L/\hbar)\sqrt{2 m (E
 T(E) = \frac{\cosh(2\pi(a+b)) - \cosh(2\pi\lvert a-b\rvert)}{\cosh(2\pi(a+b)) + \cosh(2\pi d)}, \qquad
 \kappa(T) = \beta \int_{E_{\min}}^{E_{\max}} T(E)\,e^{-\beta(E - V_1)}\,dE, \label{eq:s_eckart_kappa}
 \end{equation}
-with $E_{\min} = \max(0, V_1 - V_2) = 0$, $E_{\max} = V_1 + 30\,k_B T$, and $\beta = (k_B T)^{-1}$. Equation~\eqref{eq:s_eckart_kappa} is integrated via adaptive Gauss--Kronrod quadrature (\texttt{scipy.integrate.quad}, split at $E = V_1$, \texttt{epsabs}$= 10^{-12}$, \texttt{epsrel}$= 10^{-11}$) and cross-checked against 64-point Gauss--Legendre quadrature (maximum relative difference $1.09 \times 10^{-11}$). Intrinsic and masked kinetic isotope effects ($\Delta\text{ZPE} = 0.036\text{ eV}$, commitment to catalysis $C_f = 2.0$) and donor--acceptor compression ($\Delta R_{\text{DA}} \in [0, 0.05]\text{ \AA}$, reference transfer distance $d_0 = 0.42\text{ \AA}$, $\nu_0^\ddagger = 900\text{ cm}^{-1}$) follow
+with $E_{\min} = \max(0, V_1 - V_2) = 0$, $E_{\max} = V_1 + 30\,k_B T$, and $\beta = (k_B T)^{-1}$. Equation~\eqref{eq:s_eckart_kappa} is integrated via adaptive Gauss--Kronrod quadrature (\texttt{scipy.integrate.quad}, split at $E = V_1$, \texttt{epsabs}$= 10^{-12}$, \texttt{epsrel}$= 10^{-11}$) and cross-checked against 64-point Gauss--Legendre quadrature (maximum relative difference $1.09 \times 10^{-11}$). Applying equation~\eqref{eq:s_isotope_freq} at $\tilde{\nu}_H^\ddagger = 900\text{ cm}^{-1}$ yields $\kappa_H = 2.3093$ and $\kappa_D = 1.4870$. Intrinsic and masked kinetic isotope effects ($\Delta\text{ZPE} = 0.036\text{ eV}$, commitment to catalysis $C_f = 2.0$) and donor--acceptor compression ($\Delta R_{\text{DA}} \in [0, 0.05]\text{ \AA}$, reference transfer distance $d_0 = 0.42\text{ \AA}$, $\tilde{\nu}_0^\ddagger = 900\text{ cm}^{-1}$) follow
 \begin{equation}
 \text{KIE}_{\text{int}} = e^{\Delta\text{ZPE}/k_B T}\frac{\kappa_H}{\kappa_D}, \qquad
 \text{KIE}_{\text{obs}} = \frac{\text{KIE}_{\text{int}} + C_f}{1 + C_f}, \qquad
@@ -245,42 +250,42 @@ At every OEM state vector $(r_i, v_i)$, weak-field special-relativistic (SR) and
 yielding $\Delta\tau_{\text{SR}} = -28.197\,\mu\text{s/d}$, $\Delta\tau_{\text{GR}} = +3.759\,\mu\text{s/d}$, and net $-24.438\,\mu\text{s/d}$ ($-8.309\text{ ms}$ over $340\text{ d}$).
 
 \subsection*{2.4 True-UTC circadian DDR gating ODE and quadratic misrepair functional}
-Unresolved cellular double-strand break burden $B(t)$ driven by the live 10-day ($240\text{ h}$) ISS dose rate $D(t)$ obeys
+Unresolved cellular double-strand break burden $B(t)$ driven by the live 10-day ($240\text{ h}$) ISS dose rate $D(t)$ with initial condition $B(0) = 0$ obeys
 \begin{equation}
 \frac{dB}{dt} = \alpha_{\text{DSB}} D(t) - k_{\text{rep}}(t) B(t), \qquad
 k_{\text{rep}}(t) = k_0\left[1 + A_{\text{circ}}\cos\!\left(\frac{2\pi(t_{\text{UTC}}(t) - \phi_{\text{DDR}})}{\tau_{\text{circ}}}\right)\right], \label{eq:s_circ_ode}
 \end{equation}
-where $t_{\text{UTC}}(t) = 12.0 + t\text{ (h)}$ preserves the exact \texttt{12:00:00Z} OEM epoch, $\alpha_{\text{DSB}} = 3.5 \times 10^{-5}\text{ DSB}/\mu\text{Gy}$, $k_0 = 0.35\text{ h}^{-1}$ ($\tau_{1/2} = \ln(2)/k_0 = 1.98\text{ h}$), $A_{\text{circ}} \in \{0.25, 0.40, 0.50\}$, $\phi_{\text{DDR}} \in \{0, 1, \dots, 23\}\text{ h UTC}$, and $\tau_{\text{circ}} \in \{24.0\text{ h (primary entrained)},\; 24.2\text{ h (free-running sensitivity)}\}$. Across each ephemeris segment $\Delta t_i = t_{i+1} - t_i$, equation~\eqref{eq:s_circ_ode} is integrated with $n_{\text{sub}} = 4$ sub-steps ($h = \Delta t_i / 4$) via the exact piecewise-constant exponential integrator:
+where $t_{\text{UTC}}(t) = 12.0 + t\text{ (h)}$ preserves the exact \texttt{12:00:00Z} OEM epoch, $\alpha_{\text{DSB}} = 3.5 \times 10^{-5}\text{ DSB}/\mu\text{Gy}$, $k_0 = 0.35\text{ h}^{-1}$ ($\tau_{1/2} = \ln(2)/k_0 = 1.98\text{ h}$), $A_{\text{circ}} \in \{0.25, 0.40, 0.50\}$, $\phi_{\text{DDR}} \in \{0, 1, \dots, 23\}\text{ h UTC}$, and $\tau_{\text{circ}} \in \{24.0\text{ h (primary entrained)},\; 24.2\text{ h (free-running sensitivity)}\}$. Across each ephemeris segment $\Delta t_i = t_{i+1} - t_i$, equation~\eqref{eq:s_circ_ode} is integrated with $n_{\text{sub}} = 4$ sub-steps ($h = \Delta t_i / 4$) using segment-midpoint source $S_m = \alpha_{\text{DSB}}(D_i + D_{i+1})/2$ and substep-midpoint repair rate $k_m = k_{\text{rep}}(t_m + h/2)$ via the exact piecewise-constant exponential integrator:
 \begin{equation}
 B_{m+1} = B_m e^{-k_m h} + \frac{S_m}{k_m}\left(1 - e^{-k_m h}\right), \qquad
 I_1(\phi) = \int_0^{240} B(t)\,dt, \qquad
-I_2(\phi) = \int_0^{240} B(t)^2\,dt. \label{eq:s_circ_int}
+I_2(\phi) = \int_0^{240} B(t)^2\,dt, \label{eq:s_circ_int}
 \end{equation}
-Peak-to-trough phase modulation is reported as $100\times (I_{\max} - I_{\min})/I_{\min}$ (Supplementary Table~\ref{tab:s3_circ}).
+accumulated using midpoint quadrature $B_{\text{mid}} = (B_m + B_{m+1})/2$. Peak-to-trough phase modulation is reported as $100\times (I_{\max} - I_{\min})/I_{\min}$, with separate worst/best UTC phase extrema for the linear DSB integral $I_1$ and the quadratic misrepair integral $I_2$ (Supplementary Table~\ref{tab:s3_circ}).
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Complete true-UTC circadian DDR $\times$ SAA gating matrix across primary ($24.0\text{ h}$) and free-running ($24.2\text{ h}$) periods} (worst/best phase $\phi$ in h UTC; from \texttt{data/m2\_circadian\_ddr\_gating\_summary.csv}).}
+\caption{\textbf{Complete true-UTC circadian DDR $\times$ SAA gating matrix across primary ($24.0\text{ h}$) and free-running ($24.2\text{ h}$) periods} (separate worst/best $\phi_{\text{DDR}}$ in h UTC for linear $I_1$ and quadratic $I_2$; from \texttt{data/m2\_circadian\_ddr\_gating\_summary.csv}).}
 \label{tab:s3_circ}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabularx}{\textwidth}{r >{\raggedright\arraybackslash}X r r r r r c}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{r >{\raggedright\arraybackslash}X r r r c c c}
 \toprule
-$\bm{\tau_{\text{circ}}}$ \textbf{(h)} & \textbf{SAA Contour} & $\bm{A_{\text{circ}}}$ & \textbf{Lin.\ DSB (\%)} & \textbf{Quad.\ $\bm{B^2}$ (\%)} & \textbf{Worst $\bm{\phi}$} & \textbf{Best $\bm{\phi}$} & \textbf{F2 ($\ge 5\%$)} \\
+$\bm{\tau_{\text{circ}}}$ \textbf{(h)} & \textbf{SAA Contour} & $\bm{A_{\text{circ}}}$ & \textbf{Lin.\ $\bm{I_1}$ (\%)} & \textbf{Quad.\ $\bm{I_2}$ (\%)} & \textbf{$\bm{\phi_{I_1}}$ (W/B)} & \textbf{$\bm{\phi_{I_2}}$ (W/B)} & \textbf{F2 ($\ge 5\%$)} \\
 \midrule
-24.0 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.25 & 1.78 & 5.84 & 15.0 & 8.0 & Yes ($B^2$) \\
-24.0 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.40 & 3.61 & 11.34 & 15.0 & 8.0 & Yes ($B^2$) \\
-24.0 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.50 & 5.14 & 15.82 & 15.0 & 8.0 & Yes (DSB \& $B^2$) \\
-24.0 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.25 & 2.08 & 6.63 & 15.0 & 8.0 & Yes ($B^2$) \\
-24.0 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.40 & 4.26 & 12.94 & 15.0 & 8.0 & Yes ($B^2$) \\
-24.0 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.50 & 6.12 & 18.22 & 15.0 & 8.0 & Yes (DSB \& $B^2$) \\
+24.0 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.25 & 1.78 & 5.84 & 15.0/8.0 & 15.0/7.0 & Yes ($I_2$) \\
+24.0 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.40 & 3.61 & 11.34 & 15.0/8.0 & 14.0/7.0 & Yes ($I_2$) \\
+24.0 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.50 & 5.14 & 15.82 & 15.0/8.0 & 14.0/7.0 & Yes ($I_1$ \& $I_2$) \\
+24.0 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.25 & 2.08 & 6.63 & 15.0/8.0 & 14.0/6.0 & Yes ($I_2$) \\
+24.0 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.40 & 4.26 & 12.94 & 15.0/8.0 & 14.0/7.0 & Yes ($I_2$) \\
+24.0 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.50 & 6.12 & 18.22 & 15.0/8.0 & 14.0/7.0 & Yes ($I_1$ \& $I_2$) \\
 \midrule
-24.2 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.25 & 1.54 & 5.34 & 14.0 & 6.0 & Yes ($B^2$) \\
-24.2 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.40 & 3.02 & 9.88 & 14.0 & 7.0 & Yes ($B^2$) \\
-24.2 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.50 & 4.28 & 13.58 & 14.0 & 7.0 & Yes ($B^2$) \\
-24.2 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.25 & 1.81 & 6.08 & 14.0 & 6.0 & Yes ($B^2$) \\
-24.2 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.40 & 3.55 & 11.29 & 14.0 & 7.0 & Yes ($B^2$) \\
-24.2 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.50 & 5.05 & 15.56 & 14.0 & 7.0 & Yes (DSB \& $B^2$) \\
+24.2 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.25 & 1.54 & 5.34 & 14.0/6.0 & 14.0/5.0 & Yes ($I_2$) \\
+24.2 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.40 & 3.02 & 9.88 & 14.0/7.0 & 13.0/6.0 & Yes ($I_2$) \\
+24.2 & Outer fringe ($B \le 22.5\,\mu\text{T}$) & 0.50 & 4.28 & 13.58 & 14.0/7.0 & 13.0/6.0 & Yes ($I_2$) \\
+24.2 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.25 & 1.81 & 6.08 & 14.0/6.0 & 13.0/5.0 & Yes ($I_2$) \\
+24.2 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.40 & 3.55 & 11.29 & 14.0/7.0 & 13.0/5.0 & Yes ($I_2$) \\
+24.2 & Shielded core ($B \le 20.6\,\mu\text{T}$) & 0.50 & 5.05 & 15.56 & 14.0/7.0 & 13.0/6.0 & Yes ($I_1$ \& $I_2$) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -310,7 +315,7 @@ with neutral limit $p_0(T) = q(T) = dT/(1 + dT)$ when $b = d$. Given $k$ startin
 M &\sim \operatorname{Binomial}\!\left(k,\; 1 - p_0(T)\right), \nonumber\\
 k(T) \mid M &\sim \min\!\left(M + \operatorname{NegativeBinomial}\!\left(M,\; 1 - q(T)\right),\; N_{\text{HSC}}\right), \label{eq:s_kendall_trans}
 \end{align}
-with diploid heterozygous variant allele fraction $\text{VAF} = k / (2 N_{\text{HSC}})$. When $0/10,000$ simulated trajectories cross a threshold, the exact Rule-of-3 $95\%$ upper confidence bound is $3/10,000 = 0.03\%$.
+with diploid heterozygous variant allele fraction $\text{VAF} = k / (2 N_{\text{HSC}})$. When $0/10,000$ simulated trajectories cross a threshold, the Rule-of-3 approximation ($3/10,000 = 0.03\%$) matches the exact one-sided $95\%$ binomial zero-event upper bound $1 - 0.05^{1/10,000} = 0.02995\%$ to two significant figures.
 
 To verify that frequency-dependent competition does not alter finite-clone conclusions, a finite-$N$ Wright--Fisher cross-check ($2,000$ replicates/regime) advances clone frequency $p = k/N_{\text{HSC}}$ in sub-steps $\Delta t = 28\text{ d}$ ($\Delta t_{\text{gen}} = 0.1$ division generations):
 \begin{equation}
@@ -318,7 +323,7 @@ p' = \frac{p\,e^{s\Delta t_{\text{gen}}}}{1 - p + p\,e^{s\Delta t_{\text{gen}}}}
 N_{\text{step}} = \left\lfloor \frac{N_{\text{HSC}}}{2\Delta t_{\text{gen}}} \right\rceil, \qquad
 k(t + \Delta t) = \left\lfloor \frac{N_{\text{HSC}}}{N_{\text{step}}}\operatorname{Binomial}(N_{\text{step}}, p') \right\rceil, \label{eq:s_wf}
 \end{equation}
-which matches both the exact Moran drift $s p(1-p)\Delta t_{\text{gen}}$ and diffusion variance $2 p(1-p)\Delta t_{\text{gen}} / N_{\text{HSC}}$. Nominal mission doses serve strictly as scenario labels for assigned conditional $s_{\text{flight}}$ values; Supplementary Table~\ref{tab:s4_sens} reports the complete sensitivity grid across mission durations and $s_{\text{flight}} \in \{0.14, 0.30, 0.45, 0.65\}$.
+which approximates both the continuous-time Moran drift $s p(1-p)\Delta t_{\text{gen}}$ and diffusion variance $2 p(1-p)\Delta t_{\text{gen}} / N_{\text{HSC}}$ to leading order in $\Delta t_{\text{gen}}$ before integer rounding. Nominal mission doses serve strictly as scenario labels for assigned conditional $s_{\text{flight}}$ values; Supplementary Table~\ref{tab:s4_sens} reports the complete sensitivity grid across mission durations and $s_{\text{flight}} \in \{0.14, 0.30, 0.45, 0.65\}$.
 
 \begin{table}[htbp]
 \centering
@@ -349,7 +354,7 @@ which matches both the exact Moran drift $s p(1-p)\Delta t_{\text{gen}}$ and dif
 \end{tabularx}
 \end{table}
 
-\subsection*{3.2 Segregated native R \texttt{DESeq2}, $R_{\text{MMEJ/cNHEJ}}$ log-ratio, and tissue interaction model}
+\subsection*{3.2 Segregated native R \texttt{DESeq2}, $R_{\text{MMEJ/cNHEJ}}$ log-ratio, and paired-animal tissue interaction}
 Raw integer STAR gene counts for Rodent Research-1 mouse soleus (\texttt{OSD-104}, $n = 6$ FLT vs.\ $6$ GC) and tibialis anterior (\texttt{OSD-105}, $n = 6$ FLT vs.\ $6$ GC) are filtered independently ($\sum_j Y_{ij} \ge 10$) and modeled strictly separately in native R \texttt{DESeq2 1.38.3}:
 \begin{equation}
 Y_{ij} \sim \operatorname{NB}(\mu_{ij}, \alpha_i), \qquad
@@ -359,12 +364,14 @@ where $s_j$ is the median-of-ratios size factor. Using size-factor-normalized co
 \begin{equation}
 R_{\text{MMEJ/cNHEJ},j} = \frac{\left[\prod_{g \in \{\textit{Polq},\textit{Parp1},\textit{Lig3},\textit{Xrcc1}\}} (\tilde{Y}_{gj} + \varepsilon)\right]^{1/4}}{\left[\prod_{h \in \{\textit{Xrcc5},\textit{Xrcc6},\textit{Prkdc},\textit{Lig4}\}} (\tilde{Y}_{hj} + \varepsilon)\right]^{1/4}}. \label{eq:s_rmmej}
 \end{equation}
-Because multiplicative gene-length scaling factors cancel identically in $\log_2(R_{\text{FLT}}/R_{\text{GC}})$, equation~\eqref{eq:s_rmmej} yields invariant within-tissue flight fold changes. Tissue specificity between unloaded soleus and fast-twitch TA is tested formally via the linear interaction model and a 10,000-permutation within-tissue difference-in-differences (DiD) test:
+Because multiplicative gene-length scaling factors cancel identically in $\log_2(R_{\text{FLT}}/R_{\text{GC}})$, equation~\eqref{eq:s_rmmej} yields invariant within-tissue flight fold changes. Because the exact same $N = 12$ mice (Flight: \texttt{M23}--\texttt{M28}; Ground Control: \texttt{M33}--\texttt{M38}) contributed both soleus (\texttt{OSD-104}) and TA (\texttt{OSD-105}), the animal is the independent experimental unit. Tissue specificity is therefore tested on the within-animal tissue difference $\Delta_i = \log_2 R_{\text{sol},i} - \log_2 R_{\text{TA},i}$ via a two-sample Student $t$-test (mathematically identical to a balanced animal-blocked split-plot interaction model) and an exact permutation test over all $\binom{12}{6} = 924$ animal-level condition assignments:
 \begin{align}
-\log_2 R_j &= \gamma_0 + \gamma_{\text{sol}}\mathbb{I}_{\text{sol},j} + \gamma_{\text{flt}}\mathbb{I}_{\text{flt},j} + \gamma_{\text{int}}\,\mathbb{I}_{\text{sol},j}\mathbb{I}_{\text{flt},j} + \epsilon_j, \nonumber\\
-\widehat{\gamma}_{\text{int}} &= \Delta\log_2 R_{\text{sol}} - \Delta\log_2 R_{\text{TA}} = +0.2432 \pm 0.0739, \label{eq:s_did}
+\Delta_i &= \log_2 R_{\text{sol},i} - \log_2 R_{\text{TA},i}, \qquad
+\overline{\Delta}_{\text{FLT}} = 0.9529 \pm 0.1414, \qquad
+\overline{\Delta}_{\text{GC}} = 0.7097 \pm 0.1312, \nonumber\\
+\widehat{\gamma}_{\text{int}} &= \overline{\Delta}_{\text{FLT}} - \overline{\Delta}_{\text{GC}} = \Delta\log_2 R_{\text{sol}} - \Delta\log_2 R_{\text{TA}} = +0.2432 \pm 0.0788, \label{eq:s_did}
 \end{align}
-giving $t = 3.291$, $p_{\text{lm}} = 0.00365$, and two-sided 10,000-permutation $p = 0.00360$.
+giving $t_{10} = 3.088$, two-sided Student $p = 0.0115$ (Welch $t_{9.95} = 3.088$, $p = 0.0116$), and exact animal-level permutation $p = 2/924 = 0.00216$ (all 6 Flight mice strictly exceed all 6 Ground Control mice on $\Delta_i$).
 
 For Inspiration4 PBMC snRNA-seq (\texttt{OSD-570}), two distinct recovery metrics are computed across the 24 shared significant gene--cell-type pairs ($\text{adj.\ }p < 0.05$ in both FP1 [R+1 vs.\ Pre] and RP1 [R+45 vs.\ R+1], spanning 10 unique genes): opposite-sign fraction $\mathbb{I}(\operatorname{sgn}(\Delta_{\text{FP1}}) = -\operatorname{sgn}(\Delta_{\text{RP1}}))$ ($23/24 = 95.83\%$) and descriptive net baseline attenuation $\mathbb{I}(\lvert \Delta_{\text{FP1}} + \Delta_{\text{RP1}}\rvert < \lvert \Delta_{\text{FP1}}\rvert)$ ($16/24 = 66.67\%$), transparently flagging shared-R+1 regression-to-the-mean. Supplementary Table~\ref{tab:s5_quarantine} summarizes open-access provenance and restricted-cohort quarantine.
 
@@ -466,11 +473,11 @@ For $n$ clonal CD34$^{+}$ CFUs per arm with Poisson arm-total mutation counts $X
 \text{Power}_{\text{exact}}(n) &= \sum_{s = s_{\min}}^{s_{\max}} \Pr\!\left(S = s \mid n(\lambda_0 + \lambda_1)\right) \nonumber\\
 &\qquad \times \Big[\Pr\!\left(B(s, p_{\text{alt}}) \le k_{\text{lo}}(s)\right) + \Pr\!\left(B(s, p_{\text{alt}}) \ge s - k_{\text{lo}}(s)\right)\Big], \label{eq:s_exact_pois}
 \end{align}
-searched from $n = 1$ to find the minimum integer $n_{80}$ satisfying $\text{Power}_{\text{exact}}(n) \ge 0.80$. Inter-donor or clonal overdispersion ($\operatorname{Var}(X_i) = \lambda_i + \phi_{\text{donor}}\lambda_i^2$, $\phi_{\text{donor}} = 0.25$) is evaluated on the log-rate-ratio scale via
+searched from $n = 1$ to find the minimum integer $n_{80}$ satisfying $\text{Power}_{\text{exact}}(n) \ge 0.80$. To provide a sensitivity bound against extra-Poisson count variance, an approximate independent-CFU overdispersion calculation on the log-rate-ratio scale ($\operatorname{Var}(X_i) = \lambda_i + \phi\lambda_i^2$, $\phi = 0.25$) evaluates
 \begin{equation}
-n_{80,\text{NB}} = \left\lceil \frac{(z_{1-\alpha/2} + z_{0.80})^2 \left[(\lambda_0^{-1} + \phi_{\text{donor}}) + (\lambda_1^{-1} + \phi_{\text{donor}})\right]}{\left[\ln(\lambda_1 / \lambda_0)\right]^2} \right\rceil. \label{eq:s_nb_power}
+n_{80,\text{NB}} = \left\lceil \frac{(z_{1-\alpha/2} + z_{0.80})^2 \left[(\lambda_0^{-1} + \phi) + (\lambda_1^{-1} + \phi)\right]}{\left[\ln(\lambda_1 / \lambda_0)\right]^2} \right\rceil. \label{eq:s_nb_power}
 \end{equation}
-For bulk duplex sequencing (NanoSeq/CODEC) in the large-count regime ($M_{\text{req}} \ge 67$) detecting relative shift $\delta$ over basal mutation rate $f_0$ ($\text{mutations/bp}$) at $15\times$ raw-to-consensus read overhead, required consensus coverage per arm ($G_{\text{arm}}$, Gb) and total raw sequencing across both arms ($R_{\text{tot}}$, Tb) are
+Equation~\eqref{eq:s_nb_power} treats colonies as independent overdispersed units; when multiple colonies are expanded from a small number of shared human donors (clustered or donor-paired study designs), explicit hierarchical donor-level random-effects modeling and pilot intraclass-correlation calibration are required in addition to this independent-CFU bound. For bulk duplex sequencing (NanoSeq/CODEC) in the large-count regime ($M_{\text{req}} \ge 67$) detecting relative shift $\delta$ over basal mutation rate $f_0$ ($\text{mutations/bp}$) at $15\times$ raw-to-consensus read overhead, required consensus coverage per arm ($G_{\text{arm}}$, Gb) and total raw sequencing across both arms ($R_{\text{tot}}$, Tb) are
 \begin{equation}
 M_{\text{req}} = \frac{(z_{1-\alpha/2} + z_{0.80})^2}{2\left(\sqrt{1 + \delta} - 1\right)^2}, \qquad
 G_{\text{arm}} = \frac{M_{\text{req}}}{10^9 f_0}, \qquad
@@ -499,12 +506,12 @@ Supplementary Table~\ref{tab:s8_codemap} maps every analytical module, equation 
 \midrule
 \texttt{00\ub fetch\ub public\ub data.py} & --- & Raw NASA OSDR, GEO, PDB, OEM, OMNI2, SWPC & Zero synthetic substitutes; quarantines restricted cohorts \\
 \texttt{01\ub open\ub quantum\ub spin\ub and\ub buffering.py} & Eqs.~\eqref{eq:s_constants}--\eqref{eq:s_strain} & \texttt{m1\ub summary.json}, \texttt{m1\ub sle\ub *}, \texttt{m1\ub antioxidant\ub *}, \texttt{m1\ub eckart\ub *}, \texttt{m1\ub pdb\ub *} & Fig.~1, Table~1, Supp.\ Tables~1--2; 4$\times$4 GKSL, SLE conservation, quad convergence, bisection $r_{\text{crit}}$ \\
-\texttt{02\ub leo\ub astrodynamics\ub microdosimetry\ub circadian.py} & Eqs.~\eqref{eq:s_poisson}--\eqref{eq:s_ar1} & \texttt{m2\ub summary.json}, \texttt{m2\ub poisson\ub *}, \texttt{m2\ub iss\ub *}, \texttt{m2\ub circadian\ub *}, \texttt{m2\ub omni2\ub *} & Fig.~2, Supp.\ Table~3; exact Poisson, IGRF-13 SAA, SR+GR proper time, true-UTC $24.0$/$24.2\text{ h}$ ODE, AR(1) $p$ \\
+\texttt{02\ub leo\ub astrodynamics\ub microdosimetry\ub circadian.py} & Eqs.~\eqref{eq:s_poisson}--\eqref{eq:s_ar1} & \texttt{m2\ub summary.json}, \texttt{m2\ub poisson\ub *}, \texttt{m2\ub iss\ub *}, \texttt{m2\ub circadian\ub *}, \texttt{m2\ub omni2\ub *} & Fig.~2, Supp.\ Table~3; exact Poisson, IGRF-13 SAA, SR+GR proper time, true-UTC $24.0$/$24.2\text{ h}$ ODE ($I_1$/$I_2$ phases), AR(1) $p$ \\
 \texttt{03\ub somatic\ub moran\ub and\ub multiomics.py} & Eqs.~\eqref{eq:s_kendall_p0}--\eqref{eq:s_wf} & \texttt{m3\ub summary.json}, \texttt{m3\ub somatic\ub *}, \texttt{m3\ub osd569/570/571\ub *}, \texttt{m3\ub gse276323\ub *}, \texttt{m3\ub osd140\ub *} & Figs.~3--4, Table~2, Supp.\ Tables~4--5; Kendall vs.\ WF check, R+3 Shuttle chronology, OSD-570 dual metrics \\
-\texttt{03b\ub deseq2\ub segregated.R} & Eqs.~\eqref{eq:s_deseq}--\eqref{eq:s_did} & \texttt{m3\ub rodent\ub deseq2\ub *}, \texttt{m3\ub rodent\ub tissue\ub interaction.csv} & Fig.~4c,d; strictly segregated raw-count \texttt{DESeq2}, formal soleus-vs.-TA interaction \& 10k-perm test \\
-\texttt{04\ub unified\ub phase\ub and\ub power.py} & Eqs.~\eqref{eq:s_dualgate}--\eqref{eq:s_duplex} & \texttt{m4\ub unified\ub phase\ub diagram.csv}, \texttt{m4\ub miyake\ub *}, \texttt{m4\ub wetlab\ub *} & Figs.~5--6, Table~3, Supp.\ Tables~6--7; exact dual-gate arithmetic invariance, exact C-test + NB power \\
+\texttt{03b\ub deseq2\ub segregated.R} & Eqs.~\eqref{eq:s_deseq}--\eqref{eq:s_did} & \texttt{m3\ub rodent\ub deseq2\ub *}, \texttt{m3\ub rodent\ub tissue\ub interaction.csv} & Fig.~4c,d; strictly segregated raw-count \texttt{DESeq2}, paired within-animal interaction ($N = 12$ mice, $t_{10}$) \& exact $\binom{12}{6} = 924$ animal permutation \\
+\texttt{04\ub unified\ub phase\ub and\ub power.py} & Eqs.~\eqref{eq:s_dualgate}--\eqref{eq:s_duplex} & \texttt{m4\ub unified\ub phase\ub diagram.csv}, \texttt{m4\ub miyake\ub *}, \texttt{m4\ub wetlab\ub *} & Figs.~5--6, Table~3, Supp.\ Tables~6--7; exact dual-gate arithmetic invariance, exact C-test + independent-CFU NB sensitivity \\
 \texttt{05\ub generate\ub figures.py} & --- & 6 PNG (300 DPI) + SVG pairs in \texttt{assets/} & Figures~1--6 (zero hardcoded summary numbers; reads \texttt{data/} directly) \\
-\texttt{07\ub audit\ub manuscript\ub numbers.py} & Independent re-check & Stdout pass/fail audit log & 79 strict relative checks (\texttt{atol=0.0}), exact phase invariance, BibTeX/LaTeX/portability hygiene (\textbf{79/79 PASS}) \\
+\texttt{07\ub audit\ub manuscript\ub numbers.py} & Independent re-check & Stdout pass/fail audit log & 91 strict relative checks (\texttt{atol=0.0}), exact phase invariance, manuscript \& supplement LaTeX/BibTeX/portability hygiene (\textbf{91/91 PASS}) \\
 \bottomrule
 \end{tabularx}
 \end{table}

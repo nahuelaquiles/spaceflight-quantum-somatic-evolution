@@ -614,9 +614,9 @@ def make_fig4():
     ax.text(2.62, 1.18, "−4.1%\np=0.394 (NS)", ha="center", fontsize=6.8, color=C["blue"])
     ax.text(5.20, 1.29, "+12.7% at T2\nreverts at T3", ha="center", fontsize=6.7, color=C["dark"])
     ax.text(1.52, 0.815,
-            f"Tissue × Flight interaction:\n$\\Delta\\Delta\\log_2 R = +{df_inter['interaction_log2_did']:.3f}$, "
-            f"$p_{{\\mathrm{{lm}}}} = {df_inter['interaction_lm_p']:.4f}$ (perm $p = {df_inter['interaction_perm_p_10000']:.4f}$)",
-            ha="center", fontsize=6.4, color=C["dark"],
+            f"Paired animal interaction ($N=12$ mice):\n$\\Delta\\Delta\\log_2 R = +{df_inter['interaction_log2_did']:.3f}$, "
+            f"$p_t = {df_inter['interaction_student_p']:.4f}$ (exact perm $p = {df_inter['interaction_exact_animal_perm_p']:.4f}$)",
+            ha="center", fontsize=6.1, color=C["dark"],
             bbox=dict(boxstyle="round,pad=0.28", fc="#FEF3C7", ec=C["orange"], alpha=0.94))
     ax.set_xticks(x_pos)
     ax.set_xticklabels([g[0] for g in groups], fontsize=7.0)

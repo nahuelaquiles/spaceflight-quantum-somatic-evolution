@@ -407,8 +407,10 @@ def section_3_circadian_ddr_gating_ode(df_eph, epoch_utc_h):
     for (tau_circ, regime_name, A_circ), grp in df_circ.groupby(["tau_circ_h", "saa_regime", "A_circ"]):
         b_min, b_max = grp["integrated_unresolved_DSB_h"].min(), grp["integrated_unresolved_DSB_h"].max()
         m_min, m_max = grp["integrated_quadratic_misrepair_B2_h"].min(), grp["integrated_quadratic_misrepair_B2_h"].max()
-        peak_dmg_phi = grp.loc[grp["integrated_unresolved_DSB_h"].idxmax(), "circadian_peak_phase_utc_h"]
-        min_dmg_phi = grp.loc[grp["integrated_unresolved_DSB_h"].idxmin(), "circadian_peak_phase_utc_h"]
+        peak_dsb_phi = grp.loc[grp["integrated_unresolved_DSB_h"].idxmax(), "circadian_peak_phase_utc_h"]
+        min_dsb_phi = grp.loc[grp["integrated_unresolved_DSB_h"].idxmin(), "circadian_peak_phase_utc_h"]
+        peak_b2_phi = grp.loc[grp["integrated_quadratic_misrepair_B2_h"].idxmax(), "circadian_peak_phase_utc_h"]
+        min_b2_phi = grp.loc[grp["integrated_quadratic_misrepair_B2_h"].idxmin(), "circadian_peak_phase_utc_h"]
         summary.append({
             "tau_circ_h": float(tau_circ),
             "saa_regime": regime_name,
@@ -417,8 +419,10 @@ def section_3_circadian_ddr_gating_ode(df_eph, epoch_utc_h):
             "DSB_peak_to_trough_pct": round(100.0 * (b_max - b_min) / b_min, 2),
             "Misrepair_B2_peak_to_trough_ratio": round(m_max / m_min, 4),
             "Misrepair_B2_peak_to_trough_pct": round(100.0 * (m_max - m_min) / m_min, 2),
-            "worst_DDR_peak_phase_utc_h": float(peak_dmg_phi),
-            "best_DDR_peak_phase_utc_h": float(min_dmg_phi),
+            "worst_DSB_I1_phase_utc_h": float(peak_dsb_phi),
+            "best_DSB_I1_phase_utc_h": float(min_dsb_phi),
+            "worst_B2_I2_phase_utc_h": float(peak_b2_phi),
+            "best_B2_I2_phase_utc_h": float(min_b2_phi),
             "passes_F2_DSB_5pct": (100.0 * (b_max - b_min) / b_min) >= 5.0,
             "passes_F2_Misrepair_5pct": (100.0 * (m_max - m_min) / m_min) >= 5.0,
         })
