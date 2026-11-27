@@ -1,9 +1,9 @@
 system,category,energy_scale_eV,E_over_kBT,tau_coh_s,tau_over_TL_50uT,magnetosensitive_50uT,physical_verdict
-Closed-shell B-DNA (S=0 -> S=1),Closed-shell duplex,3.5,130.95538747738047,1e-13,1.401247571304155e-07,False,Thermally forbidden (P_triplet=1.34e-57); Davies-GKSL invariant
-Mitochondrial [2Fe-2S]/[4Fe-4S] clusters,Transition metal,0.0558,2.0878030346393803,5e-12,7.006237856520775e-06,False,"Orbach/Raman T1,T2 ~ 1-10 ps (1e5x faster than T_L); motional narrowing wipeout"
+Closed-shell B-DNA (S=0 -> S=1),Closed-shell duplex,3.5,130.95538747738047,1e-13,1.401247571304155e-07,False,"Thermally forbidden (per-sublevel=1.339e-57, 3-fold P_T=4.017e-57); Davies-GKSL invariant"
+Mitochondrial [2Fe-2S]/[4Fe-4S] clusters,Transition metal,0.0558,2.0878030346393803,5e-12,7.006237856520775e-06,False,"Orbach/Raman T1,T2 ~ 1-10 ps (1e5x faster than T_L); spin-coherence wipeout"
 Direct radiolytic DNA G•+ radical cation,DNA radiolytic cation (excluded),1.16e-07,4.340235699250324e-06,1e-11,1.401247571304155e-05,False,EXCLUDED: ps purine hole hopping & ~300 ns deprotonation; no stable geminate partner
 Free aqueous superoxide (O2•-),Aqueous ROS,1.16e-07,4.340235699250324e-06,1e-09,0.0014012475713041552,False,Degenerate 2Pi_g spin-rotation relaxation (~1 ns << T_L) unless protein-cleft bound
-Geomagnetic Larmor precession (50 uT),Reference timescale,5.795094315587409e-09,2.1682823473306119e-07,7.136497650228147e-07,1.0,True,T_L = 713.6 ns; minimum coherence threshold for 50 uT MFE
-Cryptochrome [FAD•- ... TrpH•+],Light-atom organic RP,1.16e-07,4.340235699250324e-06,2e-06,2.80249514260831,True,"Viable spin coherence (1-5 us >= T_L, r>15 A); downstream ROS signaling antioxidant-bounded"
-Semiquinone-Ascorbyl [SQ•- ... Asc•-],Light-atom organic RP,2.32e-08,8.680471398500648e-07,3e-06,4.203742713912465,True,Viable spin coherence (1-10 us); requires chromatin proximity for epigenetic effect
+Geomagnetic Larmor precession (50 uT),Reference timescale,5.795094315587409e-09,2.1682823473306119e-07,7.136497650228147e-07,1.0,True,T_L = 713.6 ns; characteristic Larmor scale (smooth roll-off; partial MFE at 500 ns)
+Cryptochrome [FAD•- ... TrpH•+],Light-atom organic RP,1.16e-07,4.340235699250324e-06,2e-06,2.80249514260831,True,"Viable spin coherence (0.5-5 us, r>15 A); downstream ROS signaling antioxidant-bounded"
+Semiquinone-Ascorbyl [SQ•- ... Asc•-],Light-atom organic RP,2.32e-08,8.680471398500648e-07,3e-06,4.203742713912465,True,Viable spin coherence (0.5-10 us); requires chromatin proximity for epigenetic effect
 Replicative 3'-OH PCPT tunneling,Intracellular enzymatic,0.65,24.32028624579923,1e-13,,False,"Deterministic nuclear quantum tunneling (non-magnetic, dNTP-driven positive control)"

@@ -1,0 +1,2 @@
+contrast,metric,soleus_log2_diff,ta_log2_diff,interaction_log2_did,interaction_se,interaction_t,interaction_lm_p,interaction_perm_p_10000
+Soleus_vs_TA_x_SpaceFlight_vs_GroundControl,log2(R_MMEJ_cNHEJ)_DESeq2_sizefactor_4v4,0.18500082675184065,-0.05820477521409556,0.24320560196593632,0.07390966625786315,3.2905790849794565,0.003654532884161098,0.0035996400359964

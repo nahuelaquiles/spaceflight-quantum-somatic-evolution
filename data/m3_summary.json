@@ -10,7 +10,7 @@
         "paired_t_r1_vs_pre": -2.05,
         "paired_p_r1_vs_pre": 0.13274,
         "paired_p_r1_vs_rec": 0.33432,
-        "circ_shift_p_1000": 0.7483,
+        "circ_shift_p_1000": 0.7562,
         "all_4_same_direction": false
       },
       "abs_lymph": {
@@ -22,7 +22,7 @@
         "paired_t_r1_vs_pre": -2.005,
         "paired_p_r1_vs_pre": 0.13862,
         "paired_p_r1_vs_rec": 0.0454,
-        "circ_shift_p_1000": 0.1349,
+        "circ_shift_p_1000": 0.1449,
         "all_4_same_direction": false
       },
       "pct_neut": {
@@ -34,7 +34,7 @@
         "paired_t_r1_vs_pre": -0.086,
         "paired_p_r1_vs_pre": 0.93696,
         "paired_p_r1_vs_rec": 0.05228,
-        "circ_shift_p_1000": 0.9351,
+        "circ_shift_p_1000": 0.9371,
         "all_4_same_direction": false
       },
       "nlr": {
@@ -46,14 +46,19 @@
         "paired_t_r1_vs_pre": 1.325,
         "paired_p_r1_vs_pre": 0.27712,
         "paired_p_r1_vs_rec": 0.03767,
-        "circ_shift_p_1000": 0.4306,
+        "circ_shift_p_1000": 0.3866,
         "all_4_same_direction": false
       }
     },
     "osd570_target_hits_FP1_padj05": 47,
     "osd570_target_hits_RP1_padj05": 62,
-    "osd570_shared_FP1_RP1_targets": 24,
+    "osd570_shared_FP1_RP1_pairs": 24,
+    "osd570_shared_FP1_RP1_unique_genes": 10,
+    "osd570_opposite_sign_pairs": 23,
     "osd570_sign_reversal_fraction": 0.9583,
+    "osd570_net_baseline_attenuation_pairs": 16,
+    "osd570_net_baseline_attenuation_fraction": 0.6667,
+    "osd570_midpoint_bias_note": "Both contrasts share R+1; opposite-sign fraction (23/24) can be inflated by regression-to-the-mean, while 16/24 pairs are descriptively closer to pre-flight baseline via sum log2FC.",
     "osd571_metabolomics_total": 656,
     "osd571_metabolomics_padj05": 101,
     "osd571_proteomics_total": 1765,
@@ -192,12 +197,12 @@
       "var_pct_subject_top20k": 64.43,
       "var_pct_timepoint_top20k": 15.15,
       "within_subj_timepoint_var_pct_4k": 32.54,
-      "within_subj_timepoint_circ_shift_p_1000": 0.003,
+      "within_subj_timepoint_circ_shift_p_1000": 0.001,
       "max_timepoint_rms_delta_beta": 0.04298,
       "max_timepoint_frac_probes_ge05": 0.20646
     }
   },
-  "human_ddr_and_wgbs": {
+  "human_ddr_wgbs": {
     "axiom1_tpm": [
       {
         "sample": "PS001_t0",

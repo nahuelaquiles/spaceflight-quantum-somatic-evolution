@@ -1,10 +1,14 @@
 #!/usr/bin/env Rscript
 # Module 3B: Strictly Segregated Native R DESeq2 Analysis on Raw Integer Counts
 # Datasets: OSD-104 (RR-1 Mouse Soleus, n=12: 6 FLT vs 6 GC) and OSD-105 (RR-1 Mouse TA, n=12: 6 FLT vs 6 GC).
-# Peer-Review Rule Enforced:
-#   - Feed ONLY raw integer counts (STAR) into DESeq2 negative binomial GLM (never TPM!).
-#   - Keep tissues strictly segregated (never pool Soleus + TA or mouse + human).
-#   - Compute gene-length-normalized R_MMEJ/cNHEJ strictly downstream from DESeq2-normalized / RSEM expected counts & gene lengths.
+# Methodology:
+#   - Feed ONLY raw integer counts (STAR) into DESeq2 negative binomial GLM (never TPM).
+#   - Keep tissues strictly segregated in primary differential expression tests (never pool Soleus + TA).
+#   - Compute exploratory 4-gene MMEJ (Polq, Parp1, Lig3, Xrcc1) vs 4-gene cNHEJ (Xrcc5, Xrcc6, Prkdc, Lig4)
+#     geometric-mean transcript ratio from DESeq2 size-factor-normalized counts (gene-length constants cancel
+#     in Space Flight / Ground Control fold changes of the geometric-mean ratio).
+#   - Perform a formal tissue-by-condition interaction test (linear model + 10,000-permutation difference-in-differences)
+#     comparing the log2(R_MMEJ/cNHEJ) flight response in Soleus vs. Tibialis Anterior.
 
 suppressPackageStartupMessages({
   library(DESeq2)
@@ -12,6 +16,8 @@ suppressPackageStartupMessages({
   library(readr)
   library(jsonlite)
 })
+
+set.seed(20261127)
 
 args_all <- commandArgs(trailingOnly = FALSE)
 file_arg <- grep("^--file=", args_all, value = TRUE)
@@ -46,17 +52,14 @@ run_segregated_deseq2 <- function(study_id, tissue_label) {
   stbl$condition <- factor(stbl$condition, levels = c("Ground.Control", "Space.Flight"))
   rownames(stbl) <- stbl$sample_id
 
-  # Raw integer STAR counts
   raw_df <- read.csv(file.path(RAW_DIR, paste0(study_id, "_STAR_counts.csv")), check.names = FALSE, stringsAsFactors = FALSE)
   gene_ids <- sub("\\..*$", "", raw_df[[1]])
   mat <- as.matrix(raw_df[, -1])
   rownames(mat) <- gene_ids
   mat <- mat[, rownames(stbl), drop = FALSE]
-  # Ensure strict integer storage for DESeq2
   mat <- round(mat)
   storage.mode(mat) <- "integer"
 
-  # Filter low-count rows (standard DESeq2 pre-filter >=10 total reads)
   keep <- rowSums(mat) >= 10
   mat_filt <- mat[keep, , drop = FALSE]
 
@@ -71,25 +74,22 @@ run_segregated_deseq2 <- function(study_id, tissue_label) {
   cat(sprintf("%s (%s): %d genes tested, %d DEGs (padj<0.05), %d DEGs (padj<0.01)\n",
               study_id, tissue_label, nrow(res_df), n_sig_05, n_sig_01))
 
-  # Extract target DDR, glucocorticoid, circadian genes
   t_res <- merge(target_genes, res_df, by = "ensembl", all.x = TRUE)
   t_res$study <- study_id
   t_res$tissue <- tissue_label
 
-  # Downstream normalized counts (DESeq2 size-factor normalized) for MMEJ vs cNHEJ pathway ratio
+  # Downstream DESeq2 size-factor-normalized counts for exploratory 4-gene MMEJ vs 4-gene cNHEJ ratio
   norm_cts <- counts(dds, normalized = TRUE)
   mmej_ids <- target_genes$ensembl[target_genes$pathway == "MMEJ"]
   cnhej_ids <- target_genes$ensembl[target_genes$pathway == "cNHEJ"]
   mmej_ids <- mmej_ids[mmej_ids %in% rownames(norm_cts)]
   cnhej_ids <- cnhej_ids[cnhej_ids %in% rownames(norm_cts)]
 
-  # Geometric mean expression per sample (size-factor normalized counts)
   eps <- 0.5
   mmej_score <- apply(norm_cts[mmej_ids, , drop = FALSE], 2, function(x) exp(mean(log(x + eps))))
   cnhej_score <- apply(norm_cts[cnhej_ids, , drop = FALSE], 2, function(x) exp(mean(log(x + eps))))
   ratio_mmej_cnhej <- mmej_score / cnhej_score
 
-  # Also compute simple ratio of mean counts (and Polq / Prkdc)
   polq_id <- "ENSMUSG00000034206"
   prkdc_id <- "ENSMUSG00000022672"
   polq_prkdc <- if (polq_id %in% rownames(norm_cts) && prkdc_id %in% rownames(norm_cts)) {
@@ -110,13 +110,11 @@ run_segregated_deseq2 <- function(study_id, tissue_label) {
     stringsAsFactors = FALSE
   )
 
-  # Exact Mann-Whitney U and Welch t-test on R_MMEJ/cNHEJ (FLT vs GC, n=6 vs n=6)
   flt_r <- sample_ratio_df$R_MMEJ_cNHEJ[sample_ratio_df$condition == "Space.Flight"]
   gc_r <- sample_ratio_df$R_MMEJ_cNHEJ[sample_ratio_df$condition == "Ground.Control"]
   wt <- wilcox.test(flt_r, gc_r, exact = TRUE)
   tt <- t.test(log2(flt_r), log2(gc_r))
 
-  # Administrative negative control: test Rep index (1-3 vs 4-6) split across conditions (balanced null)
   rep_num <- as.integer(sub(".*Rep([0-9]+).*", "\\1", sample_ratio_df$sample_id))
   admin_grp <- ifelse(rep_num <= 3, "BatchA", "BatchB")
   wt_admin <- wilcox.test(sample_ratio_df$R_MMEJ_cNHEJ[admin_grp == "BatchA"],
@@ -135,6 +133,7 @@ run_segregated_deseq2 <- function(study_id, tissue_label) {
     R_MMEJ_cNHEJ_FLT_mean = mean(flt_r),
     R_MMEJ_cNHEJ_FLT_sd = sd(flt_r),
     R_fold_change = mean(flt_r) / mean(gc_r),
+    log2_R_diff = mean(log2(flt_r)) - mean(log2(gc_r)),
     wilcox_p = wt$p.value,
     welch_log2_p = tt$p.value,
     admin_rep_batch_wilcox_p = wt_admin$p.value,
@@ -152,9 +151,49 @@ all_targets <- bind_rows(r104$targets, r105$targets)
 all_samples <- bind_rows(r104$samples, r105$samples)
 all_summary <- bind_rows(r104$summary, r105$summary)
 
+# Formal tissue-by-condition interaction test on log2(R_MMEJ_cNHEJ)
+all_samples$log2_R <- log2(all_samples$R_MMEJ_cNHEJ)
+all_samples$tissue_f <- factor(all_samples$tissue, levels = c("Mouse_Tibialis_Anterior", "Mouse_Soleus"))
+all_samples$cond_f <- factor(all_samples$condition, levels = c("Ground.Control", "Space.Flight"))
+fit_int <- lm(log2_R ~ tissue_f * cond_f, data = all_samples)
+coef_mat <- summary(fit_int)$coefficients
+int_row <- coef_mat["tissue_fMouse_Soleus:cond_fSpace.Flight", ]
+
+# Exact within-tissue permutation test (10,000 permutations) on difference-in-differences
+sol_df <- all_samples[all_samples$tissue == "Mouse_Soleus", ]
+ta_df <- all_samples[all_samples$tissue == "Mouse_Tibialis_Anterior", ]
+obs_did <- (mean(sol_df$log2_R[sol_df$condition == "Space.Flight"]) - mean(sol_df$log2_R[sol_df$condition == "Ground.Control"])) -
+           (mean(ta_df$log2_R[ta_df$condition == "Space.Flight"]) - mean(ta_df$log2_R[ta_df$condition == "Ground.Control"]))
+
+n_perm <- 10000
+perm_did <- numeric(n_perm)
+for (k in seq_len(n_perm)) {
+  p_sol <- sample(sol_df$condition)
+  p_ta <- sample(ta_df$condition)
+  perm_did[k] <- (mean(sol_df$log2_R[p_sol == "Space.Flight"]) - mean(sol_df$log2_R[p_sol == "Ground.Control"])) -
+                 (mean(ta_df$log2_R[p_ta == "Space.Flight"]) - mean(ta_df$log2_R[p_ta == "Ground.Control"]))
+}
+perm_p_2s <- (1 + sum(abs(perm_did) >= abs(obs_did))) / (n_perm + 1)
+
+interaction_df <- data.frame(
+  contrast = "Soleus_vs_TA_x_SpaceFlight_vs_GroundControl",
+  metric = "log2(R_MMEJ_cNHEJ)_DESeq2_sizefactor_4v4",
+  soleus_log2_diff = mean(sol_df$log2_R[sol_df$condition == "Space.Flight"]) - mean(sol_df$log2_R[sol_df$condition == "Ground.Control"]),
+  ta_log2_diff = mean(ta_df$log2_R[ta_df$condition == "Space.Flight"]) - mean(ta_df$log2_R[ta_df$condition == "Ground.Control"]),
+  interaction_log2_did = as.numeric(int_row["Estimate"]),
+  interaction_se = as.numeric(int_row["Std. Error"]),
+  interaction_t = as.numeric(int_row["t value"]),
+  interaction_lm_p = as.numeric(int_row["Pr(>|t|)"]),
+  interaction_perm_p_10000 = perm_p_2s,
+  stringsAsFactors = FALSE
+)
+
 write_csv(all_targets, file.path(OUT_DIR, "m3_rodent_deseq2_targets.csv"))
 write_csv(all_samples, file.path(OUT_DIR, "m3_rodent_mmej_cnhej_samples.csv"))
 write_csv(all_summary, file.path(OUT_DIR, "m3_rodent_deseq2_summary.csv"))
+write_csv(interaction_df, file.path(OUT_DIR, "m3_rodent_tissue_interaction.csv"))
 
 cat("\n=== Summary of Segregated Rodent DESeq2 & R_MMEJ/cNHEJ ===\n")
 print(all_summary)
+cat("\n=== Formal Tissue x Condition Interaction Test (Soleus vs TA) ===\n")
+print(interaction_df)

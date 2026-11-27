@@ -1,0 +1,181 @@
+design,n_cfus_per_arm,power_exact_alpha01
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),1,0.99844
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),2,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),3,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),4,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),5,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),6,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),8,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),10,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),12,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),15,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),18,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),20,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),22,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),25,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),30,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),35,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),40,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),44,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),50,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),60,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),70,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),80,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),90,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),100,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),125,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),150,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),200,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),250,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),300,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),350,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),400,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),450,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),500,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),600,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),750,1.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),1000,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),1,0.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),2,0.00042
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),3,0.00426
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),4,0.01733
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),5,0.04337
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),6,0.0814
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),8,0.17854
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),10,0.28621
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),12,0.39568
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),15,0.54971
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),18,0.67802
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),20,0.74751
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),22,0.8051
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),25,0.87151
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),30,0.93943
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),35,0.97292
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),40,0.98849
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),44,0.99436
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),50,0.99812
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),60,0.99972
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),70,0.99996
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),80,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),90,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),100,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),125,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),150,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),200,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),250,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),300,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),350,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),400,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),450,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),500,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),600,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),750,1.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),1000,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),1,0.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),2,3e-05
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),3,0.00036
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),4,0.00185
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),5,0.00573
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),6,0.013
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),8,0.03822
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),10,0.07379
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),12,0.11499
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),15,0.18382
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),18,0.25912
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),20,0.31092
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),22,0.36256
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),25,0.4382
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),30,0.55664
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),35,0.66081
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),40,0.74637
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),44,0.80176
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),50,0.86621
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),60,0.93391
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),70,0.96853
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),80,0.98557
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),90,0.99365
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),100,0.9973
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),125,0.99972
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),150,0.99997
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),200,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),250,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),300,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),350,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),400,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),450,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),500,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),600,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),750,1.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),1000,1.0
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),1,0.0
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),2,0.0
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),3,5e-05
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),4,0.00031
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),5,0.00108
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),6,0.00274
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),8,0.00976
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),10,0.02177
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),12,0.03729
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),15,0.06427
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),18,0.09465
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),20,0.11687
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),22,0.14049
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),25,0.17792
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),30,0.24363
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),35,0.31236
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),40,0.38256
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),44,0.4377
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),50,0.51604
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),60,0.63283
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),70,0.72925
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),80,0.80371
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),90,0.85993
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),100,0.90205
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),125,0.96275
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),150,0.98697
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),200,0.99866
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),250,0.99988
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),300,0.99999
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),350,1.0
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),400,1.0
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),450,1.0
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),500,1.0
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),600,1.0
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),750,1.0
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),1000,1.0
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",1,0.00023
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",2,0.00247
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",3,0.00447
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",4,0.00589
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",5,0.00713
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",6,0.00834
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",8,0.01081
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",10,0.01319
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",12,0.01547
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",15,0.01847
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",18,0.02169
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",20,0.02392
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",22,0.02624
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",25,0.02963
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",30,0.03565
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",35,0.04198
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",40,0.04854
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",44,0.05445
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",50,0.06307
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",60,0.07819
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",70,0.09461
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",80,0.11143
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",90,0.12955
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",100,0.14824
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",125,0.19743
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",150,0.24885
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",200,0.35537
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",250,0.45923
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",300,0.5553
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",350,0.64126
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",400,0.71519
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",450,0.77718
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",500,0.82776
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",600,0.90084
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",750,0.95969
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",1000,0.99227

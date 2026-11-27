@@ -1,7 +1,7 @@
-design,endpoint,lambda_control_per_CFU,lambda_exposed_per_CFU,fold_change,power_at_50_CFUs_arm,power_at_100_CFUs_arm,CFUs_per_arm_80pct_alpha01,CFUs_per_arm_90pct_alpha01,est_30x_WGS_Gb_80pct_both_arms
-Ex vivo 100 mGy vs Sham (ID6/ID8 + SVs),Radiation-specific MMEJ deletions & SVs,0.15,0.45,3.0,0.6023,0.9242,73,93,13140.0
-Ex vivo 250 mGy vs Sham (ID6/ID8 + SVs),Radiation-specific MMEJ deletions & SVs,0.15,0.9,6.0,0.9988,1.0,19,24,3420.0
-Ex vivo 500 mGy vs Sham (Induced SNVs + Indels),De novo SNVs+indels above sham baseline,1.0,26.0,26.0,1.0,1.0,5,5,900.0
-Circadian DDR Nadir vs Peak at 500 mGy (+15.7% B^2 SVs/ID6),Direct test of Module 2 SAA x circadian gating,1.65,1.91,1.158,0.0549,0.1157,615,783,110700.0
-ISS 180 d (100 mSv) Paired Pre vs Post (ID6/ID8 + SVs),In vivo astronaut CD34+ CFU longitudinal,0.15,0.45,3.0,0.6023,0.9242,73,93,13140.0
-ISS 340 d (150 mSv) Paired Pre vs Post (ID6/ID8 + SVs),In vivo 1-yr mission CD34+ CFU longitudinal,0.15,0.6,4.0,0.9027,0.9981,39,50,7020.0
+design,endpoint,lambda_control_per_CFU,lambda_exposed_per_CFU,fold_change,power_at_50_CFUs_arm_exact,power_at_100_CFUs_arm_exact,CFUs_per_arm_80pct_exact_alpha01,CFUs_per_arm_90pct_exact_alpha01,CFUs_per_arm_80pct_norm_approx,CFUs_per_arm_80pct_NB_phi025,NB_phi025_variance_inflation,est_30x_WGS_Gb_80pct_both_arms
+Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs),Radiation-associated deletions (ID8 NHEJ / ID6 MMEJ) & SVs,0.15,0.45,3.0,0.516,0.902,80,100,73,91,1.056,14400.0
+Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs),Radiation-associated deletions (ID8 NHEJ / ID6 MMEJ) & SVs,0.15,0.9,6.0,0.9981,1.0,22,27,19,31,1.064,3960.0
+Ex vivo 500 mGy vs Sham (De novo SNVs + Indels),Newly acquired SNVs + indels above sham baseline,1.0,26.0,26.0,1.0,1.0,1,1,1,2,1.481,180.0
+"Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)",Direct test of Module 2 primary 24.0 h SAA x circadian gating,1.65,1.9506,1.1822,0.0631,0.1482,472,599,465,675,1.447,84960.0
+ISS 180 d (~100 mSv / ~72 mGy) Paired Pre vs Post (ID8/ID6 + SVs),In vivo longitudinal CD34+ CFU (illustrative rate calibrated to 100 mGy),0.15,0.45,3.0,0.516,0.902,80,100,73,91,1.056,14400.0
+ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs),In vivo 1-yr mission longitudinal CD34+ CFU,0.15,0.6,4.0,0.8662,0.9973,44,55,39,54,1.06,7920.0

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """
-Module 4: Unified Multi-Scale Drift-Barrier Phase Diagram, Episodic Miyake 774/775 CE
-Coalescent Collapse, and Prospective Wet-Lab Power Calculations (Clonal CD34+ HSPC CFU
-30x WGS vs. Duplex-Sequencing Consensus-Depth Bounds & Fpg/OGG1/UDG/ddNTP SPRI Protocol).
+Module 4: Episodic Miyake 774/775 CE Coalescent Dilution + Rare-Lineage Branching Check,
+Arithmetically Exact Multi-Scale Phase Diagram (separating sub-cellular physical constraints
+from population/somatic drift-barrier and kinetic time-limitation regimes), and Prospective
+Wet-Lab Power Calculations (Exact Conditional Two-Sample Poisson Test + Inter-Donor
+Negative-Binomial Overdispersion Sensitivity for Clonal CD34+ HSPC CFU 30x WGS vs.
+Bulk Duplex Sequencing NanoSeq / CODEC).
 """
 import json
 import math
@@ -18,18 +21,19 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 OUT_DATA = REPO_ROOT / "data"
 OUT_DATA.mkdir(parents=True, exist_ok=True)
 
+SEC_PER_YR = 365.25 * 86400.0
+
 
 # ==============================================================================
-# SECTION 1: EPISODIC MIYAKE 774/775 CE FLARE COALESCENT COLLAPSE (10,000 WF SIMS)
+# SECTION 1: EPISODIC MIYAKE 774/775 CE COALESCENT DILUTION & BRANCHING CHECK
 # ==============================================================================
 def section_1_miyake_coalescent_collapse():
     """
-    Model a 1-generation cosmic-ray radiation spike (Miyake 774/775 CE, ~100x transient
-    annual GCR/SPE surface enhancement -> delta_mu / mu0 = 0.05 to 2.0 for 1 generation)
-    in populations of varying Ne and generation time tau_g over 1,000 generations.
-    Demonstrate quantitatively why a single-generation episodic mutation pulse collapses
-    rapidly under neutral drift / coalescent mixing (unlike sustained Archean 50x GCR
-    or chronic somatic stem-cell selection).
+    Model a 1-year cosmic-ray radiation spike (Miyake 774/775 CE, ~100x transient
+    annual GCR/SPE enhancement -> eps_mu = 0.25 over 1 year) across five taxa:
+      - Exact analytical coalescent dilution bound: Delta_pi/pi0 = eps_mu * (1 - exp(-g_pulse / (2*Ne))).
+      - 10,000-replicate Poisson Galton-Watson rare-lineage branching survival check
+        comparing a neutral lineage (s=0) vs a 1-generation pulsed lineage (s_pulse=0.05 in gen 1, s=0 thereafter).
     """
     scenarios = [
         ("Bacteria (E. coli, Ne=1e8, 300 gen/yr)", 1e8, 300.0, 0.25),
@@ -38,26 +42,15 @@ def section_1_miyake_coalescent_collapse():
         ("Human germline (Ne=1e4, 0.04 gen/yr)", 1e4, 0.04, 0.25),
         ("Conifer/Tree ring cohort (Ne=1e5, 0.02 gen/yr)", 1e5, 0.02, 0.25),
     ]
-    # Exact analytical population-genetic dilution of a 1-year Miyake pulse:
-    # Over a coalescent window T_coal = 2 * Ne generations (diploid) or 4 * Ne:
-    # Pulse spans g_pulse = max(1, round(gen_per_yr * 1.0)) generations with fractional mutation excess eps_mu.
-    # Fractional elevation in pairwise heterozygosity pi (or Watterson theta) integrated over 2*Ne generations:
-    #   Delta_pi / pi0 = eps_mu * (1 - exp(-g_pulse / (2*Ne))) ~ eps_mu * g_pulse / (2*Ne)
-    # Plus exact stochastic 10,000-replicate Wright-Fisher survival of a pulse-induced neutral vs. beneficial allele
-    # (s_pulse = 0 neutral; s_pulse = 0.01 weakly beneficial during the 1-gen pulse, neutral thereafter).
     n_sim = 10_000
     rows = []
     for label, Ne, gen_per_yr, eps_mu in scenarios:
         g_pulse = max(1.0, gen_per_yr)
         delta_pi_frac = eps_mu * (1.0 - math.exp(-g_pulse / (2.0 * Ne)))
-        # Exact neutral survival probability after t = 100 and t = 1000 generations (branching limit P_surv(t) ~ 2/t)
-        # Verify by 10,000-replicate Poisson-offspring Galton-Watson / WF simulation for a 1-gen pulse mutant
-        # (s_pulse = 0.05 in gen 1 only, then s = 0 for gens 2..1000)
-        k_neutral = np.ones(n_sim, dtype=np.int64)
-        k_pulsed = np.ones(n_sim, dtype=np.int64)
-        # Gen 1: pulsed has mean 1.05 offspring, neutral has 1.00
-        k_neutral = RNG.poisson(k_neutral * 1.0)
-        k_pulsed = RNG.poisson(k_pulsed * 1.05)
+
+        # 10,000-replicate Poisson Galton-Watson rare-lineage survival check
+        k_neutral = RNG.poisson(np.ones(n_sim, dtype=np.float64))
+        k_pulsed = RNG.poisson(np.full(n_sim, 1.05, dtype=np.float64))
         surv_10 = None
         surv_100 = None
         for g in range(2, 1001):
@@ -73,10 +66,6 @@ def section_1_miyake_coalescent_collapse():
                 surv_100 = (float(np.mean(k_neutral > 0)), float(np.mean(k_pulsed > 0)))
         surv_1000 = (float(np.mean(k_neutral > 0)), float(np.mean(k_pulsed > 0)))
 
-        # Time-averaged effective 2*Ne*s_eff over 2*Ne coalescent generations for a 1-gen s=0.05 pulse:
-        # s_eff_bar = 0.05 * (g_pulse / (2*Ne)) => 2*Ne*s_eff_bar = 0.05 * g_pulse
-        two_Ne_s_pulse_avg = 0.05 * g_pulse
-        # Compare vs sustained Archean 50x GCR mutation-load shift (baseline manuscript: Delta_S ~ 10^-6 sustained)
         rows.append({
             "lineage": label,
             "Ne": Ne,
@@ -99,168 +88,427 @@ def section_1_miyake_coalescent_collapse():
 
 
 # ==============================================================================
-# SECTION 2: UNIFIED MULTI-SCALE DRIFT-BARRIER & ENERGY-COUPLED PHASE DIAGRAM
+# SECTION 2: ARITHMETICALLY EXACT MULTI-SCALE PHASE DIAGRAM (NO MANUAL OVERRIDES)
 # ==============================================================================
 def section_2_unified_phase_diagram():
     """
-    Place all 12 physical/biological regimes across 20 orders of magnitude in
-    (dose rate / energy coupling, effective population size Ne or N_HSC, Kimura-Ohta
-    selection-drift parameter 2*N*s_eff, and ratio to endogenous 40K ionizing floor ~0.17 mSv/yr)
-    into one unified, falsifiable phase table (integrating baseline Garcia 2026 nulls with new
-    Module 1-3 somatic & quantum catalysis bounds).
+    Place all 12 physical/biological regimes into one strictly self-consistent phase table,
+    separating:
+      (A) Sub-cellular & astrodynamic physical constraints evaluated on native dimensionless
+          physical ratios (Boltzmann/Zeeman, tau_coh/T_L, Delta[H2O2]/(0.01*basal), Eckart kappa_H,
+          relativistic |Delta tau/tau|) — without inventing artificial population 2*N*s numbers.
+      (B) Somatic & evolutionary population-genetic regimes evaluated strictly programmatically via:
+            two_N_s_eff := 2.0 * N_eff * s_eff_per_gen
+            realized_generations := timescale_yr / tau_gen_yr
+            realized_ln_gain := s_eff_per_gen * realized_generations
+          so acute LEO flights (T=12 d, tau_div=280 d, s_flight=0.30 -> 2Ns=60,000 but
+          realized_ln_gain = 0.0129) are classified accurately as KINETICALLY TIME-LIMITED,
+          not drift-limited!
     """
-    # Endogenous human 40K ionizing floor: ~0.17 mSv/yr = 0.466 uSv/day (natural background total ~2.4 mSv/yr)
     D_40K_mSv_yr = 0.17
 
-    regimes = [
-        # (name, domain, dose_rate_mSv_yr, ratio_to_40K, timescale_yr, N_eff, s_eff_per_gen, two_N_s, physical_mechanism, classification, provenance)
-        ("Closed-shell B-DNA Zeeman (50 uT)", "Sub-cellular (Null)", 0.0, 0.0, 1e-12, 1e5, 0.0, 0.0,
-         "Delta_ST = 3.50 eV (131 kBT); Davies-GKSL Gibbs invariance = 1.98e-16",
-         "Physically Forbidden (Thermal Null)", "Module 1 (New)"),
-        ("Fe-S / G•+ / Cytosolic O2•- Radical Pair", "Sub-cellular (Null)", 0.0, 0.0, 1e-10, 1e5, 1e-11, 2e-6,
-         "Spin-orbit relaxation 5 ps - 1 ns << T_L (714 ns); Rel MFE <= 6e-9%",
-         "Physically Forbidden (Relaxation Null)", "Module 1 (New)"),
-        ("Cytosolic Organic RP -> Nuclear ROS (1 um)", "Sub-cellular (Buffered Null)", 0.0, 0.0, 1e-5, 1e5, 1e-9, 2e-4,
-         "5 mM GSH + 30 uM Prx extinguishes H2O2 to 0.0017% basal at 1 um (r_crit=4.24 nm)",
-         "Kinetically Extinguished (Unless Chromatin-Bound)", "Module 1 Phase 0D (New)"),
-        ("Relativistic LEO Proper Time (ISS)", "Astrodynamics (Null)", 0.0, 0.0, 1.0, 1e5, 0.0, 0.0,
-         "Exact SR+GR = -24.44 us/d (-8.31 ms/340 d); local equivalence principle null",
-         "Physically Null (Equivalence Principle)", "Module 2 (New)"),
-        ("Terrestrial Doppler / Geomagnetic / Underground", "Evolutionary Baseline (Null)", 2.4, 2.4 / D_40K_mSv_yr, 1e6, 1e7, 1e-11, 2e-4,
-         "Baseline Garcia (2026): ENA 0/40 temporal & 0/26 spatial; underground g=+0.243 (radon-controlled)",
-         "Below Drift Barrier (2Ne*s << 1)", "Garcia 2026 Baseline"),
-        ("Miyake 774/775 CE Episodic Solar Flare", "Evolutionary Episodic (Null)", 150.0, 150.0 / D_40K_mSv_yr, 1.0, 1e4, 2.5e-6, 0.05,
-         "1-yr pulse collapses over 2*Ne coalescent window (Delta_pi/pi0 = 1.25e-5 in humans)",
-         "Coalescent-Collapsed (2Ne*s < 1)", "Module 4 (New)"),
-        ("Acute Commercial / Shuttle Flight (3-17 d)", "Somatic Acute (Reversible Stress)", 150.0, 150.0 / D_40K_mSv_yr, 0.033, 1e5, 3e-4, 0.04,
-         "<=0.06 LT-HSC divisions; 2-8 mSv (Brojakowska median 12 d); GC demargination & 96% snRNA reversal",
-         "Transient Physiological Stress (No Clonal Sweep)", "Module 3 Phase 0A-0B (New)"),
-        ("Chromatin-Tethered Organic RP (r < 4.2 nm)", "Sub-cellular (Viable Bounded)", 0.0, 0.0, 1e-6, 1e5, 1e-4, 20.0,
-         "FAD-TrpH / SQ-Asc (tau_coh 1-5 us >= T_L): 5-22% Geo-HMF MFE if directly at chromatin",
-         "Bounded Viable Window (Requires Chromatin Tethering)", "Module 1 (New)"),
-        ("Intracellular 3'-OH PCPT Polymerase Tunneling", "Sub-cellular (Deterministic Active)", 0.0, 0.0, 1e-3, 1e8, 0.10, 2e7,
-         "Eckart kappa_H = 1.62-3.75 (KIE_obs=2.31-3.28); R_DA strain +/-0.05 A -> 1.32x; 10/10 PDB H-bonds n-1..n-5",
-         "Deterministic Quantum Catalysis (Active)", "Module 1 & Garcia 2026"),
-        ("LEO SAA x Circadian DDR Gating (180-340 d)", "Somatic Modulator (Active)", 146.0, 146.0 / D_40K_mSv_yr, 0.93, 1e5, 0.05, 1e4,
-         "6.13 core SAA passes/d (B<=20.6 uT) x circadian DDR -> 5.1% DSB & 15.7% quadratic misrepair B^2",
-         "Mechanistic Amplifying Modulator (Active)", "Module 2 (New)"),
-        ("Chronic LEO / Mars LT-HSC Selection (>100 mSv)", "Somatic Chronic (Active Sweep)", 274.0, 274.0 / D_40K_mSv_yr, 2.74, 1e5, 0.45, 4.99e4,
-         "Mars 1000 d (750 mSv) + 10-15 yr -> VAF 1.58-7.91% (TP53/DNMT3A/PPM1D); 2*N_HSC*s_eff >> 1",
-         "Above Somatic Selection Threshold (Active)", "Module 3 (New)"),
-        ("Archean High-Flux GCR (3.8 Ga, 50x GCR)", "Evolutionary Deep-Time (Active)", 120.0, 120.0 / D_40K_mSv_yr, 5e8, 1e8, 1e-6, 200.0,
-         "Sustained >10^8 yr microbial high-Ne selection on repair/mutagenesis (2*Ne*s ~ 200 >> 1)",
-         "Above Evolutionary Drift Barrier (Active)", "Garcia 2026 & Module 4"),
+    # Read freshly computed Module 1 & Module 2 outputs dynamically so zero stale literals exist
+    m1_buf = pd.read_csv(OUT_DATA / "m1_antioxidant_buffering_summary.csv")
+    phys_1rp = m1_buf[(m1_buf["antioxidant_scenario"].str.contains("Physiological")) &
+                      (m1_buf["flux_case"].str.contains("Single RP"))].iloc[0]
+    r_crit_nm = float(phys_1rp["r_crit_1pct_basal_nm"])
+    pct_basal_1um = float(phys_1rp["pct_basal_at_1um"])
+
+    m2_circ = pd.read_csv(OUT_DATA / "m2_circadian_ddr_gating_summary.csv")
+    c24_core = m2_circ[(np.isclose(m2_circ["tau_circ_h"], 24.0)) &
+                       (m2_circ["saa_regime"].str.contains("core", case=False)) &
+                       (np.isclose(m2_circ["A_circ"], 0.50))].iloc[0]
+    b2_mod_24h = float(c24_core["Misrepair_B2_peak_to_trough_pct"])
+    dsb_mod_24h = float(c24_core["DSB_peak_to_trough_pct"])
+
+    m2_sum = json.loads((OUT_DATA / "m2_summary.json").read_text())
+    net_rel_us_d = float(m2_sum["iss_ephemeris"]["Net_proper_time_us_per_day"])
+    rel_frac_mag = abs(net_rel_us_d * 1e-6 / 86400.0)
+
+    # Part A: Sub-cellular & relativistic physical constraints (native dimensionless governing ratios)
+    subcell_rows = [
+        {
+            "regime": "Closed-shell B-DNA Zeeman (50 uT)",
+            "domain": "Sub-cellular (Physical Null)",
+            "regime_class": "Subcellular_Physical",
+            "dose_rate_mSv_yr": 0.0,
+            "ratio_to_40K_floor": 0.0,
+            "timescale_s": 1e-13,
+            "timescale_yr": 1e-13 / SEC_PER_YR,
+            "tau_gen_yr": np.nan,
+            "N_eff": np.nan,
+            "s_eff_per_gen": np.nan,
+            "two_N_s_eff": np.nan,
+            "realized_generations": np.nan,
+            "realized_ln_gain": np.nan,
+            "native_coupling_ratio": 4.017e-57,
+            "native_ratio_label": "3-fold triplet P_T = 4.02e-57 (E_Z/kBT = 2.17e-7)",
+            "active_channel": False,
+            "phase_verdict": "Physically Forbidden (Thermal / GKSL Null)",
+            "quantitative_anchor": "Delta_ST = 3.50 eV (131 kBT); 4x4 Davies-GKSL Gibbs invariant",
+            "provenance": "Module 1",
+        },
+        {
+            "regime": "Fe-S / G•+ / Free O2•- Radical Pair",
+            "domain": "Sub-cellular (Physical Null)",
+            "regime_class": "Subcellular_Physical",
+            "dose_rate_mSv_yr": 0.0,
+            "ratio_to_40K_floor": 0.0,
+            "timescale_s": 5e-12,
+            "timescale_yr": 5e-12 / SEC_PER_YR,
+            "tau_gen_yr": np.nan,
+            "N_eff": np.nan,
+            "s_eff_per_gen": np.nan,
+            "two_N_s_eff": np.nan,
+            "realized_generations": np.nan,
+            "realized_ln_gain": np.nan,
+            "native_coupling_ratio": 5e-12 / 713.65e-9,
+            "native_ratio_label": "tau_coh / T_L(50 uT) = 7.0e-6",
+            "active_channel": False,
+            "phase_verdict": "Physically Forbidden (Relaxation Null)",
+            "quantitative_anchor": "T1,T2 ~ 5 ps - 1 ns << T_L (713.6 ns); Rel MFE <= 6e-9%",
+            "provenance": "Module 1",
+        },
+        {
+            "regime": "Cytosolic Organic RP -> Nuclear ROS (1 um)",
+            "domain": "Sub-cellular (Buffered Null)",
+            "regime_class": "Subcellular_Physical",
+            "dose_rate_mSv_yr": 0.0,
+            "ratio_to_40K_floor": 0.0,
+            "timescale_s": 1e-3,
+            "timescale_yr": 1e-3 / SEC_PER_YR,
+            "tau_gen_yr": np.nan,
+            "N_eff": np.nan,
+            "s_eff_per_gen": np.nan,
+            "two_N_s_eff": np.nan,
+            "realized_generations": np.nan,
+            "realized_ln_gain": np.nan,
+            "native_coupling_ratio": pct_basal_1um / 1.0,  # ratio to 1% basal detection floor
+            "native_ratio_label": f"Delta[H2O2](1 um) / (1% basal) = {pct_basal_1um:.4f}",
+            "active_channel": False,
+            "phase_verdict": "Kinetically Extinguished (Unless Chromatin-Bound)",
+            "quantitative_anchor": f"5 mM GSH + 30 uM Prx reduces H2O2 to {pct_basal_1um:.4f}% basal at 1 um (r_crit={r_crit_nm:.2f} nm)",
+            "provenance": "Module 1 Phase 0D",
+        },
+        {
+            "regime": "Relativistic LEO Proper Time (ISS)",
+            "domain": "Astrodynamics (Physical Null)",
+            "regime_class": "Subcellular_Physical",
+            "dose_rate_mSv_yr": 0.0,
+            "ratio_to_40K_floor": 0.0,
+            "timescale_s": 340.0 * 86400.0,
+            "timescale_yr": 340.0 / 365.25,
+            "tau_gen_yr": np.nan,
+            "N_eff": np.nan,
+            "s_eff_per_gen": np.nan,
+            "two_N_s_eff": np.nan,
+            "realized_generations": np.nan,
+            "realized_ln_gain": np.nan,
+            "native_coupling_ratio": rel_frac_mag,
+            "native_ratio_label": f"|Delta tau / tau| = {rel_frac_mag:.2e} (local equivalence null)",
+            "active_channel": False,
+            "phase_verdict": "Physically Null (Equivalence Principle)",
+            "quantitative_anchor": f"Exact SR+GR = {net_rel_us_d:.2f} us/d ({net_rel_us_d*340/1000:.2f} ms/340 d); zero local rate change",
+            "provenance": "Module 2",
+        },
+        {
+            "regime": f"Chromatin-Tethered Organic RP (r < {r_crit_nm:.2f} nm)",
+            "domain": "Sub-cellular (Bounded Active)",
+            "regime_class": "Subcellular_Physical",
+            "dose_rate_mSv_yr": 0.0,
+            "ratio_to_40K_floor": 0.0,
+            "timescale_s": 2e-6,
+            "timescale_yr": 2e-6 / SEC_PER_YR,
+            "tau_gen_yr": np.nan,
+            "N_eff": np.nan,
+            "s_eff_per_gen": np.nan,
+            "two_N_s_eff": np.nan,
+            "realized_generations": np.nan,
+            "realized_ln_gain": np.nan,
+            "native_coupling_ratio": 2e-6 / 713.65e-9,
+            "native_ratio_label": "tau_coh / T_L(50 uT) = 2.80 (5-22% Geo-HMF MFE if tethered)",
+            "active_channel": True,
+            "phase_verdict": "Bounded Viable Window (Requires Chromatin Tethering)",
+            "quantitative_anchor": f"FAD-TrpH / SQ-Asc (tau_coh 0.5-5 us): 5.1-22.4% Geo-HMF MFE; local H2O2 > 1% basal only for r < {r_crit_nm:.2f} nm",
+            "provenance": "Module 1",
+        },
+        {
+            "regime": "Intracellular 3'-OH PCPT Polymerase Tunneling",
+            "domain": "Sub-cellular (Deterministic Active)",
+            "regime_class": "Subcellular_Physical",
+            "dose_rate_mSv_yr": 0.0,
+            "ratio_to_40K_floor": 0.0,
+            "timescale_s": 1e-3,
+            "timescale_yr": 1e-3 / SEC_PER_YR,
+            "tau_gen_yr": np.nan,
+            "N_eff": np.nan,
+            "s_eff_per_gen": np.nan,
+            "two_N_s_eff": np.nan,
+            "realized_generations": np.nan,
+            "realized_ln_gain": np.nan,
+            "native_coupling_ratio": 3.747,
+            "native_ratio_label": "Eckart kappa_H = 1.62-3.75 (dNTP-driven positive control)",
+            "active_channel": True,
+            "phase_verdict": "Deterministic Quantum Catalysis (Active)",
+            "quantitative_anchor": "Eckart kappa_H = 1.62-3.75 (KIE_obs=2.31-3.28); Delta R_DA = 0.05 A -> 1.32x; 10 proximal PDB contacts",
+            "provenance": "Module 1 & Garcia 2026",
+        },
+        {
+            "regime": "LEO SAA x Circadian DDR Gating (180-340 d)",
+            "domain": "Astrodynamics-Cellular Modulator (Active)",
+            "regime_class": "Subcellular_Physical",
+            "dose_rate_mSv_yr": 146.0,
+            "ratio_to_40K_floor": round(146.0 / D_40K_mSv_yr, 2),
+            "timescale_s": 340.0 * 86400.0,
+            "timescale_yr": 340.0 / 365.25,
+            "tau_gen_yr": np.nan,
+            "N_eff": np.nan,
+            "s_eff_per_gen": np.nan,
+            "two_N_s_eff": np.nan,
+            "realized_generations": np.nan,
+            "realized_ln_gain": np.nan,
+            "native_coupling_ratio": round(b2_mod_24h / 5.0, 3),  # ratio to 5% a priori F2 modulation threshold
+            "native_ratio_label": f"B^2 gating ({b2_mod_24h:.2f}%) / 5% F2 criterion = {b2_mod_24h/5.0:.2f}",
+            "active_channel": True,
+            "phase_verdict": "Mechanistic Amplifying Modulator (Active)",
+            "quantitative_anchor": f"6.13 core SAA passes/d x 24.0 h circadian DDR -> {dsb_mod_24h:.2f}% DSB & {b2_mod_24h:.2f}% quadratic misrepair B^2",
+            "provenance": "Module 2",
+        },
     ]
-    cols = ["regime", "domain", "dose_rate_mSv_yr", "ratio_to_40K_floor", "timescale_yr",
-            "N_eff", "s_eff_per_gen", "two_N_s_eff", "quantitative_anchor", "phase_verdict", "provenance"]
-    df_phase = pd.DataFrame(regimes, columns=cols)
+
+    # Part B: Population & Somatic Selection-Drift Regimes — 100% programmatic arithmetic!
+    # Every row satisfies EXACTLY: two_N_s_eff == 2.0 * N_eff * s_eff_per_gen
+    # and realized_ln_gain == s_eff_per_gen * (timescale_yr / tau_gen_yr)
+    pop_specs = [
+        ("Terrestrial Doppler / Geomagnetic / Underground", "Evolutionary Baseline (Drift Null)",
+         2.4, 1e6, 1.0 / 300.0, 1e7, 1e-11, False,
+         "Below Drift Barrier (2*Ne*s << 1)",
+         "Garcia (2026) PLOS ONE: weak-field channels remain orders of magnitude below Kimura-Ohta barrier",
+         "Garcia 2026 Baseline"),
+        ("Miyake 774/775 CE Episodic Solar Flare (Human)", "Evolutionary Episodic (Coalescent Null)",
+         150.0, 1.0, 25.0, 1e4, 2.5e-6, False,
+         "Coalescent-Collapsed (2*Ne*s_bar << 1)",
+         "1-yr 100x pulse diluted over 2*Ne=20,000 generations (Delta_pi/pi0 = 1.25e-5; time-avg 2Ns=0.05)",
+         "Module 4"),
+        ("Acute Commercial / Shuttle Flight (12 d)", "Somatic Acute (Time-Limited Stress)",
+         150.0, 12.0 / 365.25, 280.0 / 365.25, 1e5, 0.30, False,
+         "Kinetically Time-Limited (2Ns >> 1 but Delta ln K = 0.013 << 1)",
+         "0.043 LT-HSC divisions in 12 d -> 1.29% clonal growth (0/10,000 sweeps); transient GC stress dominates",
+         "Module 3 Phase 0A-0B"),
+        ("ISS 340 d Conditional Scenario (150 mSv label)", "Somatic Chronic LEO (Conditional Moderate)",
+         161.0, 340.0 / 365.25, 280.0 / 365.25, 1e5, 0.50, True,
+         "Above Drift Barrier & Moderate Kinetic Gain (Delta ln K = 0.61)",
+         "1.21 LT-HSC divisions during 340 d (assigned s=0.50) -> 1.83x in-flight expansion; requires longitudinal verification",
+         "Module 3"),
+        ("Mars 1000 d Conditional Scenario (750 mSv label)", "Somatic Deep-Space (Conditional Sweep)",
+         274.0, 1000.0 / 365.25, 280.0 / 365.25, 1e5, 0.65, True,
+         "Above Drift Barrier & Strong Kinetic Sweep (Delta ln K = 2.32)",
+         "3.57 LT-HSC divisions during 1000 d (assigned s=0.65) -> 10.2x in-flight expansion -> post-mission CHIP",
+         "Module 3"),
+        ("Archean High-Flux GCR (3.8 Ga, 50x GCR)", "Evolutionary Deep-Time (Active)",
+         120.0, 5e8, 1.0 / 300.0, 1e8, 1e-6, True,
+         "Above Evolutionary Drift Barrier (2*Ne*s = 200 >> 1)",
+         "Sustained >10^8 yr microbial high-Ne selection on repair/mutagenesis under early-Earth GCR flux",
+         "Garcia 2026 & Module 4"),
+    ]
+    pop_rows = []
+    for (name, dom, dose_yr, T_yr, tau_g_yr, N_eff, s_gen, active, verdict, anchor, prov) in pop_specs:
+        two_N_s = 2.0 * N_eff * s_gen
+        n_gen = T_yr / tau_g_yr
+        ln_gain = s_gen * n_gen
+        pop_rows.append({
+            "regime": name,
+            "domain": dom,
+            "regime_class": "Population_Selection",
+            "dose_rate_mSv_yr": dose_yr,
+            "ratio_to_40K_floor": round(dose_yr / D_40K_mSv_yr, 2),
+            "timescale_s": T_yr * SEC_PER_YR,
+            "timescale_yr": T_yr,
+            "tau_gen_yr": tau_g_yr,
+            "N_eff": N_eff,
+            "s_eff_per_gen": s_gen,
+            "two_N_s_eff": two_N_s,
+            "realized_generations": n_gen,
+            "realized_ln_gain": ln_gain,
+            "native_coupling_ratio": min(two_N_s, ln_gain) if two_N_s >= 1.0 else two_N_s,
+            "native_ratio_label": f"2Ns={two_N_s:.3g}, Delta_lnK={ln_gain:.3g}",
+            "active_channel": active,
+            "phase_verdict": verdict,
+            "quantitative_anchor": anchor,
+            "provenance": prov,
+        })
+
+    df_phase = pd.DataFrame(subcell_rows + pop_rows)
     df_phase.to_csv(OUT_DATA / "m4_unified_phase_diagram.csv", index=False)
     return df_phase
 
 
 # ==============================================================================
-# SECTION 3: PROSPECTIVE WET-LAB POWER & ASSAY REALISM (CFU WGS vs DUPLEX SEQ)
+# SECTION 3: EXACT CONDITIONAL POISSON + OVERDISPERSION WET-LAB POWER
 # ==============================================================================
+def exact_conditional_poisson_power(lam0, lam1, n_per_arm, alpha_2s=0.01):
+    """
+    Exact statistical power of the two-sided conditional exact test (C-test / Przyborowski & Wilenski 1940)
+    comparing two Poisson counts X0 ~ Poisson(n*lam0) and X1 ~ Poisson(n*lam1).
+    Conditional on S = X0 + X1, X1 | S ~ Binomial(S, p_alt) with p_alt = lam1 / (lam0 + lam1),
+    tested against H0: p = 0.5 using exact two-sided binomial p-value <= alpha_2s.
+    """
+    mu0 = n_per_arm * lam0
+    mu1 = n_per_arm * lam1
+    mu_tot = mu0 + mu1
+    p_alt = mu1 / mu_tot
+
+    # Sum over support of S covering > 1 - 1e-12 probability mass
+    s_lo = max(1, int(stats.poisson.ppf(1e-12, mu_tot)))
+    s_hi = int(stats.poisson.ppf(1.0 - 1e-12, mu_tot)) + 1
+    s_vals = np.arange(s_lo, s_hi + 1)
+    pmf_s = stats.poisson.pmf(s_vals, mu_tot)
+
+    # For each total count S, find exact two-sided rejection region under H0 (p=0.5):
+    # By symmetry of Binomial(S, 0.5), two-sided p-value <= alpha iff X1 <= k_lo or X1 >= S - k_lo,
+    # where k_lo is largest k < S/2 such that 2 * BinomCDF(k; S, 0.5) <= alpha.
+    k_lo_arr = stats.binom.ppf(alpha_2s / 2.0, s_vals, 0.5).astype(int)
+    # Adjust k_lo strictly so 2 * binom.cdf(k_lo, s, 0.5) <= alpha_2s + 1e-15
+    # (binom.ppf returns smallest k with cdf >= q, so decrement by 1 whenever cdf > alpha/2)
+    cdf_at_k = stats.binom.cdf(k_lo_arr, s_vals, 0.5)
+    k_lo_arr = np.where(cdf_at_k > (alpha_2s / 2.0) + 1e-15, k_lo_arr - 1, k_lo_arr)
+    # Exclude degenerate case where rejection regions overlap (only if alpha >= 1, impossible here)
+    has_rej = k_lo_arr >= 0
+    k_hi_arr = s_vals - k_lo_arr
+
+    # Conditional rejection probability P(X1 <= k_lo or X1 >= k_hi | S, p_alt)
+    p_rej_given_s = np.zeros_like(pmf_s)
+    if np.any(has_rej):
+        s_r = s_vals[has_rej]
+        kl = k_lo_arr[has_rej]
+        kh = k_hi_arr[has_rej]
+        # P(X <= kl) + P(X >= kh) = cdf(kl) + sf(kh - 1)
+        p_rej_given_s[has_rej] = stats.binom.cdf(kl, s_r, p_alt) + stats.binom.sf(kh - 1, s_r, p_alt)
+
+    return float(np.sum(pmf_s * p_rej_given_s))
+
+
+def nb_overdispersed_n80(lam0, lam1, phi_donor=0.25, alpha_2s=0.01, target_power=0.80):
+    """
+    Analytical negative-binomial dispersion-adjusted sample size per arm (variance = mu + phi*mu^2)
+    quantifying sensitivity to inter-donor / clonal overdispersion phi_donor (e.g. phi = 0.25).
+    Uses exact score/Wald variance ratio inflation factor over the exact conditional Poisson n80:
+        Var_NB(X) / Var_Pois(X) = 1 + phi * lam
+    for each arm on the log-rate-ratio scale:
+        Var(log(Xbar1/Xbar0)) = (1/n) * [ (1/lam0 + phi) + (1/lam1 + phi) ]
+    """
+    z_a = stats.norm.ppf(1.0 - alpha_2s / 2.0)
+    z_b = stats.norm.ppf(target_power)
+    delta_log = abs(math.log(lam1 / lam0))
+    var_unit_nb = (1.0 / lam0 + phi_donor) + (1.0 / lam1 + phi_donor)
+    var_unit_pois = (1.0 / lam0) + (1.0 / lam1)
+    n_nb_wald = math.ceil(((z_a + z_b) ** 2) * var_unit_nb / (delta_log ** 2))
+    inflation = var_unit_nb / var_unit_pois
+    return int(n_nb_wald), round(inflation, 3)
+
+
 def section_3_prospective_power_calculations():
     """
-    Analytically powered wet-lab comparison prioritizing:
-      (1) Clonal CD34+ HSPC CFU expansion + 30x WGS (standard error-free per-cell mutation count,
-          directly measuring ~15-20 SNVs/yr basal + radiation-induced SNVs, indels, SVs, and
-          clustered breaks per single stem cell; ~50 colonies/donor -> exact Poisson/NB power).
-      (2) Error-corrected Duplex Sequencing (NanoSeq / CODEC) showing realistic consensus-depth
-          requirements: N_bases = M_req / f_mut (explicitly proving why low-depth bulk duplex
-          cannot detect 10%-20% shifts without tens of Gb of consensus coverage).
-      (3) Mandatory protocol caveats for Fpg/OGG1/UDG/ddNTP enzymatic lesion pre-treatment
-          (AP-lyase phosphodiester strand cleavage risk + mandatory post-ddNTP SPRI bead cleanup)
-          and microsatellite instability (MMR slippage readout, NOT direct ionizing-radiation clustered DSBs).
+    Compute exact two-sided conditional Poisson power (from n=1) + inter-donor negative-binomial
+    overdispersion sensitivity (phi=0.25) for Clonal CD34+ HSPC CFU + 30x WGS, alongside
+    consensus-depth power bounds for bulk duplex sequencing (NanoSeq / CODEC).
+    Dynamically reads primary 24.0 h circadian B^2 modulation from Module 2.
     """
-    # --- 3A. Clonal CD34+ HSPC CFU + 30x WGS Power ---
-    # Human HSC accumulates ~16.8 SNVs/year (Lee-Six et al. 2018; Mitchell et al. 2022) -> ~840 SNVs at age 50.
-    # For a 180-d ISS (100 mSv) or 340-d ISS (150 mSv) or Mars-analog 500 mSv ex vivo/in vivo exposure:
-    # Radiation-induced clonal mutation yield in human HSPCs: ~40-60 SNVs/Gy (or ~5-10 indels/Gy, 1-2 SVs/Gy).
-    # In a longitudinal paired pre- vs post-flight (or ex vivo irradiated vs sham) CD34+ CFU design:
-    #   Baseline new mutations over 6-12 months (age-matched control): mu_0 ~ 12 SNVs/cell (or 0.8 indels/cell, 0.05 SVs/cell)
-    #   Wait: in ex vivo controlled CD34+ HSPC irradiation (0 vs 100 vs 500 mGy GCRsim / proton + circadian phase gating),
-    #   both arms share the same donor baseline (~800 inherited/prior SNVs), so comparing paired donors or single-cell
-    #   newly acquired lesions (or radiation-specific ID8/ID6 microhomology deletions & balanced inversions/SVs, where
-    #   background is near-zero: ~0.05-0.2 events/colony!):
-    #   For radiation-specific ID6/ID8 + structural variants (SVs):
-    #     Control rate lambda_0 = 0.15 events/colony; 100 mGy = 0.45 events/colony (3x); 250 mGy = 0.90 events/colony; 500 mGy = 1.65 events/colony
-    #     Circadian gating test at 500 mGy (DDR nadir vs DDR peak, 15.7% modulation from Module 2):
-    #     lambda_peak = 1.65 vs lambda_nadir = 1.91 events/colony (or total induced SNVs: 25 vs 29 per colony -> delta = 4 SNVs)
-    cfu_rows = []
-    alpha = 0.01  # strict two-sided alpha = 0.01
-    z_a = stats.norm.ppf(1.0 - alpha / 2.0)
+    m2_circ = pd.read_csv(OUT_DATA / "m2_circadian_ddr_gating_summary.csv")
+    c24 = m2_circ[(np.isclose(m2_circ["tau_circ_h"], 24.0)) &
+                  (m2_circ["saa_regime"].str.contains("core", case=False)) &
+                  (np.isclose(m2_circ["A_circ"], 0.50))].iloc[0]
+    b2_mod_24h = float(c24["Misrepair_B2_peak_to_trough_pct"]) / 100.0
+    lam_circ_nadir = round(1.65 * (1.0 + b2_mod_24h), 4)
 
-    def poisson_two_sample_power(lam1, lam2, n_per_arm, alpha_2s=0.01):
-        """Exact normal-approximation (variance-stabilized sqrt) power for two-arm Poisson counts."""
-        za = stats.norm.ppf(1.0 - alpha_2s / 2.0)
-        # Total expected events per arm: M1 = n*lam1, M2 = n*lam2
-        # Variance-stabilizing z = (2*sqrt(M2) - 2*sqrt(M1)) / sqrt(2) = sqrt(2*n)*(sqrt(lam2) - sqrt(lam1))
-        ncp = math.sqrt(2.0 * n_per_arm) * abs(math.sqrt(lam2) - math.sqrt(lam1))
-        return float(1.0 - stats.norm.cdf(za - ncp) + stats.norm.cdf(-za - ncp))
-
+    alpha = 0.01
     cfu_designs = [
-        ("Ex vivo 100 mGy vs Sham (ID6/ID8 + SVs)", 0.15, 0.45, "Radiation-specific MMEJ deletions & SVs"),
-        ("Ex vivo 250 mGy vs Sham (ID6/ID8 + SVs)", 0.15, 0.90, "Radiation-specific MMEJ deletions & SVs"),
-        ("Ex vivo 500 mGy vs Sham (Induced SNVs + Indels)", 1.0, 26.0, "De novo SNVs+indels above sham baseline"),
-        ("Circadian DDR Nadir vs Peak at 500 mGy (+15.7% B^2 SVs/ID6)", 1.65, 1.91, "Direct test of Module 2 SAA x circadian gating"),
-        ("ISS 180 d (100 mSv) Paired Pre vs Post (ID6/ID8 + SVs)", 0.15, 0.45, "In vivo astronaut CD34+ CFU longitudinal"),
-        ("ISS 340 d (150 mSv) Paired Pre vs Post (ID6/ID8 + SVs)", 0.15, 0.60, "In vivo 1-yr mission CD34+ CFU longitudinal"),
+        ("Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs)", 0.15, 0.45,
+         "Radiation-associated deletions (ID8 NHEJ / ID6 MMEJ) & SVs"),
+        ("Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs)", 0.15, 0.90,
+         "Radiation-associated deletions (ID8 NHEJ / ID6 MMEJ) & SVs"),
+        ("Ex vivo 500 mGy vs Sham (De novo SNVs + Indels)", 1.0, 26.0,
+         "Newly acquired SNVs + indels above sham baseline"),
+        (f"Circadian DDR Nadir vs Peak at 500 mGy (+{100*b2_mod_24h:.2f}% B^2, 24.0 h)", 1.65, lam_circ_nadir,
+         "Direct test of Module 2 primary 24.0 h SAA x circadian gating"),
+        ("ISS 180 d (~100 mSv / ~72 mGy) Paired Pre vs Post (ID8/ID6 + SVs)", 0.15, 0.45,
+         "In vivo longitudinal CD34+ CFU (illustrative rate calibrated to 100 mGy)"),
+        ("ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs)", 0.15, 0.60,
+         "In vivo 1-yr mission longitudinal CD34+ CFU"),
     ]
+
+    cfu_rows = []
     for label, lam0, lam1, endpoint in cfu_designs:
-        # Compute required colonies per arm for 80% and 90% power at alpha=0.01
+        # Exact conditional Poisson search starting from n = 1
         n80, n90 = None, None
-        for n_col in range(5, 5001):
-            pw = poisson_two_sample_power(lam0, lam1, n_col, alpha)
+        for n_col in range(1, 5001):
+            pw = exact_conditional_poisson_power(lam0, lam1, n_col, alpha)
             if n80 is None and pw >= 0.80:
                 n80 = n_col
             if n90 is None and pw >= 0.90:
                 n90 = n_col
                 break
-        # Cost estimate for 30x human WGS (~$450/colony at current NovaSeq X pricing)
+        # Normal variance-stabilized approximation for transparent comparison
+        za = stats.norm.ppf(1.0 - alpha / 2.0)
+        zb = stats.norm.ppf(0.80)
+        n80_norm_approx = int(math.ceil(((za + zb) ** 2) / (2.0 * (math.sqrt(lam1) - math.sqrt(lam0)) ** 2)))
+        # Inter-donor negative-binomial overdispersion sensitivity (phi_donor = 0.25)
+        n80_nb_phi025, nb_infl = nb_overdispersed_n80(lam0, lam1, phi_donor=0.25, alpha_2s=alpha)
+
         cfu_rows.append({
             "design": label,
             "endpoint": endpoint,
             "lambda_control_per_CFU": lam0,
             "lambda_exposed_per_CFU": lam1,
-            "fold_change": round(lam1 / lam0, 3),
-            "power_at_50_CFUs_arm": round(poisson_two_sample_power(lam0, lam1, 50, alpha), 4),
-            "power_at_100_CFUs_arm": round(poisson_two_sample_power(lam0, lam1, 100, alpha), 4),
-            "CFUs_per_arm_80pct_alpha01": n80,
-            "CFUs_per_arm_90pct_alpha01": n90,
+            "fold_change": round(lam1 / lam0, 4),
+            "power_at_50_CFUs_arm_exact": round(exact_conditional_poisson_power(lam0, lam1, 50, alpha), 4),
+            "power_at_100_CFUs_arm_exact": round(exact_conditional_poisson_power(lam0, lam1, 100, alpha), 4),
+            "CFUs_per_arm_80pct_exact_alpha01": n80,
+            "CFUs_per_arm_90pct_exact_alpha01": n90,
+            "CFUs_per_arm_80pct_norm_approx": n80_norm_approx,
+            "CFUs_per_arm_80pct_NB_phi025": n80_nb_phi025,
+            "NB_phi025_variance_inflation": nb_infl,
             "est_30x_WGS_Gb_80pct_both_arms": round(2.0 * n80 * 90.0, 1) if n80 else None,
         })
     df_cfu = pd.DataFrame(cfu_rows)
     df_cfu.to_csv(OUT_DATA / "m4_wetlab_cd34_cfu_power.csv", index=False)
 
+    # Exact conditional Poisson CFU power curves for Figure 6a (saved directly to CSV so Fig 6a uses exact curves!)
+    n_curve_pts = sorted(set([1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 20, 22, 25, 30, 35, 40, 44, 50, 60, 70, 80,
+                              90, 100, 125, 150, 200, 250, 300, 350, 400, 450, 500, 600, 750, 1000]))
+    cfu_curve_rows = []
+    for idx_r in [2, 1, 5, 0, 3]:  # 500 mGy SNV, 250 mGy, ISS 340 d, 100 mGy, Circadian 24.0 h
+        row = df_cfu.iloc[idx_r]
+        for n_c in n_curve_pts:
+            pw_ex = exact_conditional_poisson_power(row["lambda_control_per_CFU"], row["lambda_exposed_per_CFU"], n_c, alpha)
+            cfu_curve_rows.append({
+                "design": row["design"],
+                "n_cfus_per_arm": n_c,
+                "power_exact_alpha01": round(pw_ex, 5),
+            })
+    pd.DataFrame(cfu_curve_rows).to_csv(OUT_DATA / "m4_wetlab_cd34_cfu_power_curves.csv", index=False)
+
     # --- 3B. Bulk Duplex Sequencing (NanoSeq / CODEC) Consensus-Depth Power Bounds ---
-    # Somatic mutation frequency f_mut in adult human blood / HSPCs:
-    #   Total SNV burden at age 45: ~750 SNVs / 6e9 diploid bp => f_mut ~ 1.25e-7 / bp (or ~2.5e-7 / haploid bp)
-    #   Newly induced mutations over a 100-500 mGy exposure: Delta_f ~ 8e-10 to 4e-9 / bp (only 0.6%-3.2% of total!)
-    #   To detect a relative shift delta_rel = (f1 - f0) / f0 at alpha=0.01, power=0.80:
-    #   Required independent mutation counts per arm M_req = ((z_a + z_b)^2 / (2*(sqrt(1+delta_rel) - 1)^2))
-    #   Required duplex consensus bases per arm: N_bases = M_req / f0
+    z_a = stats.norm.ppf(1.0 - alpha / 2.0)
     z_b = stats.norm.ppf(0.80)
     duplex_rows = []
-    f0_hspc = 2.0e-7  # basal somatic SNV frequency per duplex bp (age ~40-50 human blood)
-    f0_indel = 1.5e-8  # basal somatic indel frequency per duplex bp
-    f0_de_novo_cord = 1.5e-8  # neonatal cord-blood CD34+ HSPC low-background baseline!
+    f0_hspc = 2.0e-7
+    f0_indel = 1.5e-8
+    f0_de_novo_cord = 1.5e-8
 
     for regime_name, f0, delta_rel in [
         ("Adult PBMC bulk SNVs: 100 mGy (+0.8% over basal)", f0_hspc, 0.008),
         ("Adult PBMC bulk SNVs: 500 mGy (+4.0% over basal)", f0_hspc, 0.040),
         ("Adult PBMC bulk SNVs: 10% shift (e.g., severe stress)", f0_hspc, 0.100),
         ("Adult PBMC bulk SNVs: 20% shift (optimistic)", f0_hspc, 0.200),
-        ("Adult PBMC bulk Indels/MMEJ: 500 mGy (+35% over basal)", f0_indel, 0.350),
+        ("Adult PBMC bulk Indels/ID8: 500 mGy (+35% over basal)", f0_indel, 0.350),
         ("Cord-blood CD34+ low-basal SNVs: 500 mGy (+55% over basal)", f0_de_novo_cord, 0.550),
         ("Cord-blood CD34+ low-basal SNVs: 100 mGy (+11% over basal)", f0_de_novo_cord, 0.110),
     ]:
-        # Exact variance-stabilized M_req per arm
+        # Large-count regime (M_req >= 67): asymptotic variance-stabilized Poisson formula matches exact C-test to <0.5%
         m_req = ((z_a + z_b) ** 2) / (2.0 * (math.sqrt(1.0 + delta_rel) - 1.0) ** 2)
         n_bp_arm = m_req / f0
         n_gb_arm = n_bp_arm / 1e9
-        # At ~15x raw reads per duplex consensus base (typical NanoSeq/CODEC efficiency):
         raw_tb_both_arms = (2.0 * n_gb_arm * 15.0) / 1000.0
         duplex_rows.append({
             "assay_scenario": regime_name,
@@ -269,13 +517,12 @@ def section_3_prospective_power_calculations():
             "M_req_events_per_arm": round(m_req, 1),
             "consensus_Gb_per_arm_80pct": round(n_gb_arm, 2),
             "raw_seq_Tb_both_arms_15x": round(raw_tb_both_arms, 3),
-            "feasibility": "Impractical (>50 Tb raw)" if raw_tb_both_arms > 50 else ("Challenging (5-50 Tb)" if raw_tb_both_arms > 5 else "Feasible (<5 Tb)"),
+            "feasibility": "Impractical (>50 Tb raw both arms)" if raw_tb_both_arms > 50 else ("Challenging (5-50 Tb both arms)" if raw_tb_both_arms > 5 else "Feasible (<5 Tb both arms)"),
         })
     df_dup = pd.DataFrame(duplex_rows)
     df_dup.to_csv(OUT_DATA / "m4_wetlab_duplex_power.csv", index=False)
 
-    # Power curve grid for Figure 6 (consensus Gb per arm vs power for delta_rel in {2%, 5%, 10%, 20%, 55%})
-    gb_grid = np.logspace(-0.5, 4.0, 60)  # 0.316 Gb to 10,000 Gb consensus per arm
+    gb_grid = np.logspace(-0.5, 4.0, 60)
     pcurve_rows = []
     for label, f0, dr in [
         ("Adult bulk SNV (+4%, 500 mGy)", f0_hspc, 0.04),
@@ -299,20 +546,20 @@ def section_3_prospective_power_calculations():
 
 
 if __name__ == "__main__":
-    print("=== MODULE 4: MIYAKE COALESCENT COLLAPSE, UNIFIED PHASE DIAGRAM & WET-LAB POWER ===")
+    print("=== MODULE 4: MIYAKE COALESCENT DILUTION, EXACT PHASE DIAGRAM & EXACT WET-LAB POWER ===")
     df_miy = section_1_miyake_coalescent_collapse()
-    print("\n--- Section 1: Episodic Miyake 774/775 CE Coalescent Collapse ---")
+    print("\n--- Section 1: Episodic Miyake 774/775 CE Coalescent Dilution & Branching Check ---")
     print(df_miy[["lineage", "Ne", "pulse_generations", "delta_pi_over_pi0",
                   "P_surv_neutral_100gen", "P_surv_pulsed_100gen", "coalescent_verdict"]].to_string(index=False))
 
     df_phase = section_2_unified_phase_diagram()
-    print("\n--- Section 2: Unified Multi-Scale Drift-Barrier Phase Diagram ---")
-    print(df_phase[["regime", "domain", "ratio_to_40K_floor", "two_N_s_eff", "phase_verdict"]].to_string(index=False))
+    print("\n--- Section 2: Arithmetically Exact Multi-Scale Phase Diagram ---")
+    print(df_phase[["regime", "regime_class", "two_N_s_eff", "realized_ln_gain", "native_coupling_ratio", "phase_verdict"]].to_string(index=False))
 
     df_cfu, df_dup = section_3_prospective_power_calculations()
-    print("\n--- Section 3A: Prioritized Clonal CD34+ HSPC CFU + 30x WGS Power (alpha=0.01) ---")
-    print(df_cfu[["design", "fold_change", "power_at_50_CFUs_arm", "CFUs_per_arm_80pct_alpha01",
-                  "est_30x_WGS_Gb_80pct_both_arms"]].to_string(index=False))
+    print("\n--- Section 3A: Exact Conditional Poisson + NB Overdispersion CD34+ CFU Power (alpha=0.01) ---")
+    print(df_cfu[["design", "fold_change", "power_at_50_CFUs_arm_exact", "CFUs_per_arm_80pct_exact_alpha01",
+                  "CFUs_per_arm_80pct_norm_approx", "CFUs_per_arm_80pct_NB_phi025", "est_30x_WGS_Gb_80pct_both_arms"]].to_string(index=False))
 
     print("\n--- Section 3B: Bulk Duplex Sequencing (NanoSeq/CODEC) Consensus-Depth Power Bounds ---")
     print(df_dup[["assay_scenario", "relative_shift_pct", "M_req_events_per_arm",

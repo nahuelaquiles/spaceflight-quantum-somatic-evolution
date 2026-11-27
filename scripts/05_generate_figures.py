@@ -12,7 +12,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
-from scipy import stats
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
@@ -69,13 +68,22 @@ def make_fig1():
     df_hier = pd.read_csv(DATA_DIR / "m1_energy_relaxation_hierarchy.csv")
     df_sle = pd.read_csv(DATA_DIR / "m1_sle_field_sweep.csv")
     df_buf = pd.read_csv(DATA_DIR / "m1_antioxidant_buffering_profiles.csv")
+    df_buf_sum = pd.read_csv(DATA_DIR / "m1_antioxidant_buffering_summary.csv")
     df_str = pd.read_csv(DATA_DIR / "m1_pcpt_strain_coupling.csv")
     df_pdb = pd.read_csv(DATA_DIR / "m1_pdb_polymerase_audit.csv")
 
-    fig = plt.figure(figsize=(11.6, 8.4))
-    gs = gridspec.GridSpec(2, 2, wspace=0.34, hspace=0.38)
+    phys_single = df_buf_sum[
+        (df_buf_sum["antioxidant_scenario"].str.contains("Physiological")) &
+        (df_buf_sum["flux_case"].str.contains("Single RP"))
+    ].iloc[0]
+    r_crit_exact = float(phys_single["r_crit_1pct_basal_nm"])
+    n_eq_1um = int(phys_single["equivalent_sources_for_1pct_at_1um"])
+    pct_1um = 100.0 * float(phys_single["Delta_H2O2_at_1000nm_nM"]) / 5.0
 
-    # (a) Spin coherence time vs Larmor period hierarchy (7 spin/Larmor systems)
+    fig = plt.figure(figsize=(11.8, 8.5))
+    gs = gridspec.GridSpec(2, 2, wspace=0.35, hspace=0.38)
+
+    # (a) Spin coherence time vs Larmor period hierarchy
     ax = fig.add_subplot(gs[0, 0])
     panel_label(ax, "a", x=-0.30, y=1.07)
     sub_h = df_hier[df_hier["category"] != "Intracellular enzymatic"].copy().reset_index(drop=True)
@@ -92,7 +100,6 @@ def make_fig1():
     taus_ns = sub_h["tau_coh_s"].values * 1e9
     colors_a = [C["green"] if bool(m) else C["vermilion"] for m in sub_h["magnetosensitive_50uT"]]
     y_pos = np.arange(len(sub_h))
-    # Plot horizontal bars starting from left edge 1e-5 ns so 1e-4 ns is clearly visible
     left_edge = 1e-5
     ax.barh(y_pos, taus_ns - left_edge, left=left_edge, color=colors_a, alpha=0.86, edgecolor="none", height=0.62)
     ax.axvline(713.65, color=C["dark"], ls="--", lw=1.2, label="$T_L(50\\ \\mu\\mathrm{T}) = 713.6\\ \\mathrm{ns}$")
@@ -131,7 +138,7 @@ def make_fig1():
     ax.legend(loc="lower right", frameon=True, framealpha=0.93, fontsize=6.7)
     ax.grid(alpha=0.25)
 
-    # (c) Phase 0D 3D reaction-diffusion antioxidant extinction
+    # (c) 3D reaction-diffusion antioxidant extinction (exact bisection r_crit)
     ax = fig.add_subplot(gs[1, 0])
     panel_label(ax, "c", x=-0.16, y=1.07)
     combos = [
@@ -145,19 +152,19 @@ def make_fig1():
         d = df_buf[(df_buf["antioxidant_scenario"] == sc) & (df_buf["flux_case"] == fc)].sort_values("radius_nm")
         ax.plot(d["radius_nm"], np.maximum(d["Delta_H2O2_nM"], 1e-7), color=col, ls=ls, lw=1.75, label=lab)
     ax.axhline(0.05, color=C["dark"], ls=":", lw=1.2, label="1% of basal $\\mathrm{H_2O_2}$ (0.05 nM)")
-    ax.axvline(4.24, color=C["blue"], ls=":", lw=1.0, alpha=0.85)
+    ax.axvline(r_crit_exact, color=C["blue"], ls=":", lw=1.0, alpha=0.85)
     ax.axvline(1000.0, color=C["vermilion"], ls=":", lw=1.0, alpha=0.85)
-    ax.text(5.2, 4e-5, "$r_{\\mathrm{crit}} = 4.24\\ \\mathrm{nm}$\n(chromatin bound)", fontsize=6.9, color=C["blue"],
-            bbox=dict(fc="white", ec="none", alpha=0.75, pad=0.8))
-    ax.text(145.0, 2.2e-6, "Cytosol→Nucleus\n(1 µm: 0.0017% basal)", fontsize=6.9, color=C["vermilion"],
-            bbox=dict(fc="white", ec="none", alpha=0.75, pad=0.8))
+    ax.text(5.4, 4.5e-5, f"$r_{{\\mathrm{{crit}}}} = {r_crit_exact:.2f}\\ \\mathrm{{nm}}$\n(exact root; chromatin bound)",
+            fontsize=6.7, color=C["blue"], bbox=dict(fc="white", ec="none", alpha=0.80, pad=0.8))
+    ax.text(125.0, 2.0e-6, f"Cytosol→Nucleus (1 µm):\n{pct_1um:.4f}% basal ({n_eq_1um} RPs for 1%)",
+            fontsize=6.6, color=C["vermilion"], bbox=dict(fc="white", ec="none", alpha=0.82, pad=0.8))
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(1.0, 2500.0)
     ax.set_ylim(1e-6, 4e3)
     ax.set_xlabel("Distance from radical-pair source $r$ (nm)")
     ax.set_ylabel("Steady-state $\\Delta[\\mathrm{H_2O_2}]$ (nM)")
-    ax.set_title("Phase 0D: Antioxidant buffering extinguishes cytosolic ROS")
+    ax.set_title("Antioxidant buffering extinguishes cytosolic ROS")
     ax.legend(loc="upper right", frameon=True, framealpha=0.93, fontsize=6.3)
     ax.grid(alpha=0.25, which="major")
 
@@ -170,26 +177,33 @@ def make_fig1():
     ax.set_ylabel("Tunneling fold enhancement $\\kappa_{\\mathrm{fold}}$")
     ax.set_title("Deterministic 3'-OH PCPT catalysis & PDB structural anchor")
     ax.set_xlim(-0.003, 0.053)
-    ax.set_ylim(0.96, 1.44)
+    ax.set_ylim(0.96, 1.46)
     ax.grid(alpha=0.25)
     ax.legend(loc="lower right", frameon=True, framealpha=0.93, fontsize=7.0)
 
-    # Inset placed cleanly in upper-left empty space above the curve
-    ins = ax.inset_axes([0.11, 0.54, 0.48, 0.39])
+    ins = ax.inset_axes([0.10, 0.52, 0.52, 0.41])
     ins.set_facecolor("white")
-    ins.patch.set_alpha(0.95)
-    pdb_labels = [f"{r.pdb_id}" + (f"({r.protein_chain})" if r.pdb_id == "1LV5" else "")
-                  for _, r in df_pdb.iterrows()]
+    ins.patch.set_alpha(0.96)
+    pdb_labels = []
+    for _, r in df_pdb.iterrows():
+        if r.pdb_id == "1LV5":
+            pdb_labels.append(f"1LV5({r.protein_chain})")
+        elif r.pdb_id == "6TNY":
+            pdb_labels.append("6TNY†")
+        elif r.pdb_id == "2HQA":
+            pdb_labels.append("2HQA‡")
+        else:
+            pdb_labels.append(str(r.pdb_id))
     x_p = np.arange(len(df_pdb))
-    ins.bar(x_p - 0.18, df_pdb["basic_MG_hbonds_n1_to_n5"], width=0.35, color=C["green"], label="n-1..n-5")
-    ins.bar(x_p + 0.18, df_pdb["basic_MG_hbonds_n6_to_n10"], width=0.35, color=C["vermilion"], label="n-6..n-10")
+    ins.bar(x_p - 0.18, df_pdb["basic_MG_hbonds_n1_to_n5"], width=0.35, color=C["green"], label="n−1..n−5")
+    ins.bar(x_p + 0.18, df_pdb["basic_MG_hbonds_n6_to_n10"], width=0.35, color=C["vermilion"], label="n−6..n−10")
     ins.set_xticks(x_p)
-    ins.set_xticklabels(pdb_labels, fontsize=5.8, rotation=20, ha="right")
-    ins.set_ylabel("MG H-bonds", fontsize=6.4)
-    ins.set_title("PDB Pol basic contacts (10/10 proximal)", fontsize=6.6, fontweight="bold")
-    ins.legend(fontsize=5.8, loc="upper right", frameon=False)
+    ins.set_xticklabels(pdb_labels, fontsize=5.6, rotation=22, ha="right")
+    ins.set_ylabel("MG H-bonds", fontsize=6.3)
+    ins.set_title("PDB Pol contacts (X-ray: 10/10 prox.; †EM ‡apo)", fontsize=6.1, fontweight="bold")
+    ins.legend(fontsize=5.6, loc="upper right", frameon=False)
     ins.set_ylim(0, 5.2)
-    ins.tick_params(axis="y", labelsize=6.2)
+    ins.tick_params(axis="y", labelsize=6.0)
 
     save_fig(fig, "fig1_open_quantum_boundary")
 
@@ -198,31 +212,40 @@ def make_fig1():
 # FIGURE 2: LEO ASTRODYNAMICS, POISSON MICRODOSIMETRY, CIRCADIAN & PARKER
 # ==============================================================================
 def make_fig2():
+    with open(DATA_DIR / "m2_summary.json") as f:
+        m2 = json.load(f)
     df_eph = pd.read_csv(DATA_DIR / "m2_iss_oem_72h_track.csv")
     df_rc = pd.read_csv(DATA_DIR / "m2_stormer_rc_spectrum.csv")
     df_ode = pd.read_csv(DATA_DIR / "m2_circadian_ddr_gating_ode.csv")
     df_bar = pd.read_csv(DATA_DIR / "m2_omni2_bartels_spectrum.csv")
 
-    fig = plt.figure(figsize=(11.6, 8.3))
-    gs = gridspec.GridSpec(2, 2, wspace=0.30, hspace=0.37)
+    pm = m2["poisson"]
+    oem = m2["iss_ephemeris"]
+    sw = m2["solar_wind"]
+
+    fig = plt.figure(figsize=(11.8, 8.5))
+    gs = gridspec.GridSpec(2, 2, wspace=0.30, hspace=0.38)
 
     # (a) Poisson nuclear track-hit probability vs mission duration
     ax = fig.add_subplot(gs[0, 0])
     panel_label(ax, "a", x=-0.14, y=1.07)
     d_grid = np.logspace(-1.2, 3.6, 200)
-    lam_p_day = 0.008087 * (1440.0 / 92.8)
-    lam_hze_day = 2.69577e-6 * (1440.0 / 92.8)
-    ax.plot(d_grid, 100.0 * (1.0 - np.exp(-lam_p_day * d_grid)), color=C["blue"], lw=2.0,
-            label="Low-LET protons ($\\bar{\\tau} = 7.97\\ \\mathrm{d}$)")
+    lam_p100_day = 1.0 / float(pm["mean_days_per_proton_hit"])
+    lam_p95_day = 1.0 / float(pm["mean_days_per_proton_95pct_hit"])
+    lam_hze_day = 1.0 / (float(pm["mean_years_per_HZE_hit"]) * 365.25)
+    ax.plot(d_grid, 100.0 * (1.0 - np.exp(-lam_p100_day * d_grid)), color=C["blue"], lw=2.0,
+            label=f"Protons 100% bound ($\\bar{{\\tau}} = {pm['mean_days_per_proton_hit']:.2f}\\ \\mathrm{{d}}$)")
+    ax.plot(d_grid, 100.0 * (1.0 - np.exp(-lam_p95_day * d_grid)), color=C["sky"], lw=1.4, ls="--",
+            label=f"Protons 95% partition ($\\bar{{\\tau}} = {pm['mean_days_per_proton_95pct_hit']:.2f}\\ \\mathrm{{d}}$)")
     ax.plot(d_grid, 100.0 * (1.0 - np.exp(-lam_hze_day * d_grid)), color=C["vermilion"], lw=2.0,
-            label="High-LET HZE ($150\\ \\mathrm{keV}/\\mu\\mathrm{m}$, $\\bar{\\tau} = 65.5\\ \\mathrm{yr}$)")
+            label=f"High-LET HZE 5% ($\\bar{{\\tau}} = {pm['mean_years_per_HZE_hit']:.1f}\\ \\mathrm{{yr}}$)")
     for days, lab, dx, dy in [
         (1 / 15.517, "1 orbit\n(0.81%)", 8, 9),
         (3.0, "I4 (3 d)", 22, -12),
         (12.0, "Shuttle (12 d)", -6, 9),
         (340.0, "Twins (340 d)", 0, -15),
     ]:
-        p_hit = 100.0 * (1.0 - math.exp(-lam_p_day * days))
+        p_hit = 100.0 * (1.0 - math.exp(-lam_p100_day * days))
         ax.scatter([days], [p_hit], color=C["dark"], s=26, zorder=5)
         ax.annotate(lab, (days, p_hit), xytext=(dx, dy), textcoords="offset points",
                     fontsize=6.9, ha="center", color=C["dark"])
@@ -231,7 +254,7 @@ def make_fig2():
     ax.set_ylabel("Per-nucleus hit probability $P(N \\geq 1)$ (%)")
     ax.set_title("Poisson track discreteness refutes 92.5-min wave")
     ax.set_ylim(-5, 112)
-    ax.legend(loc="center left", frameon=True, framealpha=0.92, fontsize=6.9)
+    ax.legend(loc="center left", frameon=True, framealpha=0.92, fontsize=6.6)
     ax.grid(alpha=0.25)
 
     # (b) Live 72h ISS J2000 OEM dose rate + Störmer Rc PSD inset
@@ -239,10 +262,10 @@ def make_fig2():
     panel_label(ax, "b", x=-0.15, y=1.07)
     ax.fill_between(df_eph["t_hours"], 0, df_eph["dose_gcr_uGy_h"], color=C["sky"], alpha=0.5, label="GCR baseline ($R_c$)")
     ax.plot(df_eph["t_hours"], df_eph["dose_tot_core_uGy_h"], color=C["vermilion"], lw=1.1,
-            label="SAA shielded core ($B \\leq 20.6\\ \\mu\\mathrm{T}$, 6.13/d)")
-    ax.set_xlabel("Elapsed UTC time along live NASA ISS OEM (h)")
+            label=f"SAA shielded core ($B \\leq 20.6\\ \\mu\\mathrm{{T}}$, {oem['mean_daily_saa_passes_core_20p6uT']:.2f}/d)")
+    ax.set_xlabel("Elapsed time from OEM epoch 2026-11-23T12:00Z (h)")
     ax.set_ylabel("Absorbed dose rate (µGy/h)")
-    ax.set_title("Live ISS ephemeris SAA proton bursts (425 km)")
+    ax.set_title(f"Live ISS ephemeris SAA proton bursts ({oem['mean_alt_km']:.0f} km)")
     ax.set_xlim(0, 72)
     ax.set_ylim(0, 1150)
     ax.legend(loc="upper left", frameon=True, framealpha=0.93, fontsize=6.7)
@@ -252,9 +275,12 @@ def make_fig2():
     ins.set_facecolor("white")
     ins.patch.set_alpha(0.96)
     ins.plot(df_rc["period_min"], df_rc["psd_Rc"] / df_rc["psd_Rc"].max(), color=C["blue"], lw=1.1)
-    ins.axvline(46.49, color=C["vermilion"], ls="--", lw=0.9)
+    rc_peak = float(oem["dominant_Rc_period_min"])
+    rc_ratio = float(oem["Rc_PSD_ratio_46min_vs_93min"])
+    ins.axvline(rc_peak, color=C["vermilion"], ls="--", lw=0.9)
     ins.axvline(92.8, color=C["grey"], ls=":", lw=0.9)
-    ins.text(49.5, 0.72, "$T_{\\mathrm{orb}}/2$\n46.5 min\n(9775×)", fontsize=6.1, color=C["vermilion"], fontweight="bold")
+    ins.text(49.5, 0.70, f"$T_{{\\mathrm{{orb}}}}/2$\n{rc_peak:.2f} min\n({rc_ratio:,.0f}×)",
+             fontsize=6.0, color=C["vermilion"], fontweight="bold")
     ins.set_xlim(25, 120)
     ins.set_ylim(-0.05, 1.08)
     ins.set_xlabel("Period (min)", fontsize=6.3)
@@ -262,25 +288,32 @@ def make_fig2():
     ins.set_title("Störmer $R_c$ spectrum", fontsize=6.7, fontweight="bold")
     ins.tick_params(labelsize=6.0)
 
-    # (c) Coupled SAA x Circadian DDR gating ODE
+    # (c) Coupled SAA x Circadian DDR gating ODE (true UTC clock; 24.0 h primary + 24.2 h sensitivity)
     ax = fig.add_subplot(gs[1, 0])
     panel_label(ax, "c", x=-0.14, y=1.07)
-    for reg, ls, tag in [("Shielded_SAA_core_20p6uT", "-", "Core $B \\leq 20.6\\ \\mu\\mathrm{T}$"),
-                         ("Outer_SAA_fringe_22p5uT", "--", "Fringe $B \\leq 22.5\\ \\mu\\mathrm{T}$")]:
-        d = df_ode[(df_ode["saa_regime"] == reg) & (df_ode["A_circ"] == 0.50)].sort_values("circadian_peak_phase_utc_h")
-        b_norm = 100.0 * (d["integrated_unresolved_DSB_h"] / d["integrated_unresolved_DSB_h"].min() - 1.0)
-        m_norm = 100.0 * (d["integrated_quadratic_misrepair_B2_h"] / d["integrated_quadratic_misrepair_B2_h"].min() - 1.0)
-        ax.plot(d["circadian_peak_phase_utc_h"], m_norm, color=C["vermilion"], ls=ls, lw=1.85,
-                label=f"Quadratic misrepair $B^2$ ({tag})")
-        ax.plot(d["circadian_peak_phase_utc_h"], b_norm, color=C["blue"], ls=ls, lw=1.55,
-                label=f"Linear DSB integral $B$ ({tag})")
-    ax.axhline(5.0, color=C["dark"], ls=":", lw=1.1, label="Pre-registered F2 gate (+5%)")
-    ax.set_xlabel("Circadian DDR peak phase $\\phi_{\\mathrm{DDR}}$ (UTC hour)")
-    ax.set_ylabel("Excess damage above optimal phase (%)")
-    ax.set_title("Circadian DDR gating ($A_{\\mathrm{circ}} = 0.50$, 10-day OEM)")
+    plot_specs = [
+        (24.0, "Shielded_SAA_core_20p6uT", "integrated_quadratic_misrepair_B2_h", C["vermilion"], "-", 1.9,
+         "Core $B^2$ ($\\tau=24.0$ h entrained, +18.2%)"),
+        (24.0, "Outer_SAA_fringe_22p5uT", "integrated_quadratic_misrepair_B2_h", C["orange"], "--", 1.65,
+         "Fringe $B^2$ ($\\tau=24.0$ h entrained, +15.8%)"),
+        (24.2, "Shielded_SAA_core_20p6uT", "integrated_quadratic_misrepair_B2_h", C["purple"], ":", 1.6,
+         "Core $B^2$ ($\\tau=24.2$ h sensitivity, +15.6%)"),
+        (24.0, "Shielded_SAA_core_20p6uT", "integrated_unresolved_DSB_h", C["blue"], "-", 1.6,
+         "Core linear DSB $B$ ($\\tau=24.0$ h, +6.1%)"),
+    ]
+    for tau_c, reg, col_y, col, ls, lw, lab in plot_specs:
+        d = df_ode[(np.isclose(df_ode["tau_circ_h"], tau_c)) &
+                   (df_ode["saa_regime"] == reg) &
+                   (np.isclose(df_ode["A_circ"], 0.50))].sort_values("circadian_peak_phase_utc_h")
+        norm_pct = 100.0 * (d[col_y] / d[col_y].min() - 1.0)
+        ax.plot(d["circadian_peak_phase_utc_h"], norm_pct, color=col, ls=ls, lw=lw, label=lab)
+    ax.axhline(5.0, color=C["dark"], ls=":", lw=1.1, label="A priori F2 criterion (+5%)")
+    ax.set_xlabel("Circadian DDR peak phase $\\phi_{\\mathrm{DDR}}$ (true UTC hour)")
+    ax.set_ylabel("Excess damage above optimal UTC phase (%)")
+    ax.set_title("Circadian DDR gating ($A_{\\mathrm{circ}} = 0.50$, true UTC clock)")
     ax.set_xlim(0, 23)
-    ax.set_ylim(-0.5, 19.8)
-    ax.legend(loc="upper right", frameon=True, framealpha=0.93, fontsize=6.4)
+    ax.set_ylim(-0.6, 22.8)
+    ax.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=6.1)
     ax.grid(alpha=0.25)
 
     # (d) Live NASA OMNI2 2021-2024 Bartels 27-28 d Parker convective spectrum
@@ -288,42 +321,48 @@ def make_fig2():
     panel_label(ax, "d", x=-0.15, y=1.07)
     sub_b = df_bar[(df_bar["period_days"] >= 8) & (df_bar["period_days"] <= 60)].sort_values("period_days")
     ax.plot(sub_b["period_days"], sub_b["psd_v_sw"] / sub_b["psd_v_sw"].max(), color=C["blue"], lw=1.6,
-            label="Solar wind speed $V_{\\mathrm{sw}}$ (peak 28.1 d)")
+            label=f"$V_{{\\mathrm{{sw}}}}$ (peak {sw['bartels_peak_Vsw_days']:.1f} d; AR(1) $p={sw['bartels_Vsw_AR1_spectral_p_1000']:.3f}$)")
     ax.plot(sub_b["period_days"], sub_b["psd_parker_VB"] / sub_b["psd_parker_VB"].max(), color=C["orange"], lw=1.35, alpha=0.85,
-            label="Parker convective proxy $V_{\\mathrm{sw}} B_{\\mathrm{IMF}}$")
+            label=f"$V_{{\\mathrm{{sw}}}}B_{{\\mathrm{{IMF}}}}$ (AR(1) $p={sw['bartels_ParkerVB_AR1_spectral_p_1000']:.2f}$, NS)")
     ax.axvspan(25.5, 29.5, color=C["green"], alpha=0.14, label="Bartels solar rotation band")
-    ax.text(35.0, 0.53, "Detrended $V_{\\mathrm{sw}}$ vs $B_{\\mathrm{IMF}}$:\nParametric $p = 2.8\\times 10^{-4}$\nFourier surr. $p = 0.027$\nCirc. shift $p = 0.018$",
-            fontsize=6.7, bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=C["grey"], alpha=0.94))
+    ax.text(34.5, 0.48,
+            f"Detrended $V_{{\\mathrm{{sw}}}}$ vs $B_{{\\mathrm{{IMF}}}}$:\n"
+            f"$r = {sw['detrended_Vsw_vs_IMFB_r']:.3f}$ ($p = {sw['detrended_Vsw_vs_IMFB_p_param']:.1e}$)\n"
+            f"Fourier surr. $p = {sw['detrended_Vsw_vs_IMFB_p_Fourier_1000']:.3f}$\n"
+            f"Circ. shift $p = {sw['detrended_Vsw_vs_IMFB_p_CircShift_1000']:.3f}$",
+            fontsize=6.5, bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=C["grey"], alpha=0.94))
     ax.set_xlabel("Period (days)")
     ax.set_ylabel("Normalized power spectral density")
     ax.set_title("NASA OMNI2 (2021–2024): 27-day Parker modulation")
-    ax.set_ylim(-0.04, 1.15)
-    ax.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=6.5)
+    ax.set_ylim(-0.04, 1.18)
+    ax.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=6.2)
     ax.grid(alpha=0.25)
 
     save_fig(fig, "fig2_leo_astrodynamics_circadian")
 
 
 # ==============================================================================
-# FIGURE 3: SOMATIC TIMESCALE BIFURCATION & INSPIRATION4 ACUTE REVERSAL
+# FIGURE 3: SOMATIC TIMESCALE BIFURCATION & INSPIRATION4 ACUTE STRESS
 # ==============================================================================
 def make_fig3():
     df_traj = pd.read_csv(DATA_DIR / "m3_somatic_moran_trajectories.csv")
     df_mor = pd.read_csv(DATA_DIR / "m3_somatic_moran_lthsc.csv")
     df_cbc = pd.read_csv(DATA_DIR / "m3_osd569_cbc_longitudinal.csv")
     df_sn = pd.read_csv(DATA_DIR / "m3_osd570_snrnaseq_targets.csv")
+    with open(DATA_DIR / "m3_summary.json") as f:
+        m3 = json.load(f)
 
-    fig = plt.figure(figsize=(11.6, 8.4))
-    gs = gridspec.GridSpec(2, 2, wspace=0.34, hspace=0.38)
+    fig = plt.figure(figsize=(11.8, 8.5))
+    gs = gridspec.GridSpec(2, 2, wspace=0.35, hspace=0.38)
 
-    # (a) 20-year stochastic Moran LT-HSC clonal VAF trajectories
+    # (a) 20-year conditional stochastic LT-HSC clonal VAF trajectories (10,000 traj)
     ax = fig.add_subplot(gs[0, 0])
     panel_label(ax, "a", x=-0.14, y=1.07)
     specs = [
-        ("Terrestrial_aging_0mSv", C["grey"], "--", "Terrestrial aging (0 mSv)"),
-        ("Shuttle_12d_5mSv_Brojakowska", C["orange"], "-", "Shuttle 12 d (5 mSv, Brojakowska)"),
-        ("ISS_340d_150mSv", C["blue"], "-", "ISS 340 d (150 mSv)"),
-        ("Mars_1000d_750mSv", C["vermilion"], "-", "Mars 1000 d (750 mSv)"),
+        ("Terrestrial_aging_baseline", C["grey"], "--", "Terrestrial aging ($s=0.14$/div)"),
+        ("Hypothetical_12d_Shuttle_s030", C["orange"], "-", "Hypoth. 12 d + 20 yr ($s_{\\mathrm{flt}}=0.30$)"),
+        ("Conditional_ISS_340d_s050", C["blue"], "-", "Cond. ISS 340 d ($s_{\\mathrm{flt}}=0.50$)"),
+        ("Conditional_Mars_1000d_s065", C["vermilion"], "-", "Cond. Mars 1000 d ($s_{\\mathrm{flt}}=0.65$)"),
     ]
     for sc, col, ls, lab in specs:
         d = df_traj[df_traj["scenario"] == sc]
@@ -332,35 +371,35 @@ def make_fig3():
     ax.axhline(2.0, color=C["dark"], ls=":", lw=1.1, label="Clinical CHIP threshold (VAF = 2%)")
     ax.set_yscale("log")
     ax.set_xlim(0, 20)
-    ax.set_ylim(0.015, 25.0)
-    ax.set_xlabel("Time since mission start (years)")
+    ax.set_ylim(0.015, 35.0)
+    ax.set_xlabel("Prospective time since mission start (years)")
     ax.set_ylabel("Mutant LT-HSC clone VAF (%)")
-    ax.set_title("Moran LT-HSC trajectories ($N_{\\mathrm{HSC}}=10^5, k_0=50$)")
-    ax.legend(loc="lower right", frameon=True, framealpha=0.93, fontsize=6.6)
+    ax.set_title("Conditional LT-HSC trajectories ($N=10^5, k_0=50$, 10k runs)")
+    ax.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=6.4)
     ax.grid(alpha=0.25)
 
-    # (b) Acute vs Chronic end-of-flight & post-mission clonal detection
+    # (b) Acute R+1/R+3 vs Conditional prospective follow-up clonal detection
     ax = fig.add_subplot(gs[0, 1])
-    panel_label(ax, "b", x=-0.24, y=1.07)
+    panel_label(ax, "b", x=-0.25, y=1.07)
     sel = [
-        "Inspiration4 (3 d, de novo)",
-        "Axiom-1 (17 d, de novo)",
-        "Shuttle median (12 d, de novo, end-of-flight)",
-        "Ground control + 20 yr aging (k0=50 pre-existing)",
-        "Shuttle median + 20 yr aging (k0=50 pre-existing)",
-        "ISS 340 d Twins (150 mSv) + 15 yr follow-up (k0=50)",
-        "Mars 1000 d (750 mSv) + 10 yr follow-up (k0=50)",
-        "Mars 1000 d (750 mSv) + 15 yr follow-up (k0=100)",
+        "Inspiration4 (3 d, de novo k0=1, R+1)",
+        "Shuttle median (12 d, de novo k0=1, R+3)",
+        "Shuttle median (12 d, pre-existing k0=50, R+3)",
+        "Ground control + 20 yr follow-up (k0=50)",
+        "Hypothetical 12 d Shuttle + 20 yr follow-up (k0=50)",
+        "ISS 340 d (150 mSv label) + 15 yr follow-up (k0=50)",
+        "Mars 1000 d (750 mSv label) + 10 yr follow-up (k0=50)",
+        "Mars 1000 d (750 mSv label) + 15 yr follow-up (k0=50)",
     ]
     short_m = [
-        "I4 (3 d, de novo)",
-        "Ax-1 (17 d, de novo)",
-        "Shuttle (12 d, de novo)",
-        "Ground + 20 yr aging",
-        "Shuttle 12 d + 20 yr",
-        "ISS 340 d + 15 yr",
-        "Mars 1000 d + 10 yr",
-        "Mars 1000 d + 15 yr*",
+        "I4 (3 d, de novo, R+1)",
+        "Shuttle (12 d, de novo, R+3)",
+        "Shuttle (12 d, k0=50, R+3)",
+        "Ground + 20 yr follow-up",
+        "Hypoth. 12 d + 20 yr",
+        "Cond. ISS 340 d + 15 yr",
+        "Cond. Mars 1000 d + 10 yr",
+        "Cond. Mars 1000 d + 15 yr",
     ]
     sub_m = df_mor.set_index("regime").loc[sel].reset_index()
     y_m = np.arange(len(sub_m))
@@ -369,16 +408,17 @@ def make_fig3():
     ax.barh(y_m, vaf_pct, color=cols_m, alpha=0.88, height=0.62)
     ax.axvline(2.0, color=C["dark"], ls="--", lw=1.1, zorder=2)
     ax.set_xscale("log")
-    ax.set_xlim(1e-4, 220.0)
+    ax.set_xlim(1e-4, 240.0)
     ax.set_yticks(y_m)
-    ax.set_yticklabels(short_m, fontsize=7.3)
+    ax.set_yticklabels(short_m, fontsize=7.0)
     ax.set_xlabel("Mean final clone VAF (%)")
-    ax.set_title("Acute flights: no sweeps; Mars >100 mSv drives CHIP")
+    ax.set_title("Acute R+1/R+3: no sweeps; conditional multi-yr risk")
     for idx_i, v in enumerate(vaf_pct):
         p2 = 100.0 * sub_m["prob_VAF_ge_2pct_followup"].iloc[idx_i]
-        x_txt = max(v * 1.22, 2.35) if (0.5 < v < 2.2) else v * 1.22
-        ax.text(x_txt, idx_i, f"{v:.3g}% (P≥2%: {p2:.1f}%)", va="center", fontsize=6.4, color=C["dark"],
-                bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.6), zorder=4)
+        p_txt = "<0.03%" if p2 == 0.0 else f"{p2:.1f}%"
+        x_txt = max(v * 1.24, 2.35) if (0.5 < v < 2.2) else v * 1.24
+        ax.text(x_txt, idx_i, f"{v:.3g}% (P≥2%: {p_txt})", va="center", fontsize=6.3, color=C["dark"],
+                bbox=dict(fc="white", ec="none", alpha=0.86, pad=0.6), zorder=4)
     ax.grid(axis="x", alpha=0.25)
 
     # (c) OSD-569 Inspiration4 longitudinal CBC NLR & Lymphocytes
@@ -394,17 +434,18 @@ def make_fig3():
     tp_sd = df_cbc.groupby("x")["nlr"].std()
     ax.errorbar(tp_mean.index, tp_mean.values, yerr=tp_sd.values, fmt="s-", color=C["vermilion"],
                 lw=2.1, ms=5.5, capsize=3, label="Crew mean NLR ± SD (N=4)")
-    ax.axvspan(2.5, 3.5, color=C["orange"], alpha=0.18, label="R+1 post-flight (+15.0% NLR;\n−30.8% lymph., R+1 vs rec p=0.038)")
+    ax.axvspan(2.5, 3.5, color=C["orange"], alpha=0.18,
+               label="R+1 post-flight (+15.0% NLR;\n−30.8% lymph., R+1 vs rec p=0.038)")
     ax.set_xticks(range(len(tp_order)))
     ax.set_xticklabels(tp_order, fontsize=7.5)
     ax.set_ylim(-0.15, 3.45)
     ax.set_xlabel("Inspiration4 mission timepoint (3-day flight)")
     ax.set_ylabel("Neutrophil-to-lymphocyte ratio (NLR)")
-    ax.set_title("Phase 0A: Transient Inspiration4 leukocyte shift (OSD-569)")
+    ax.set_title("Transient Inspiration4 leukocyte shift (OSD-569)")
     ax.legend(loc="upper right", frameon=True, framealpha=0.93, fontsize=6.6)
     ax.grid(alpha=0.25)
 
-    # (d) OSD-570 PBMC snRNA-seq R+1 vs R+45 sign reversal (23/24 = 95.8%)
+    # (d) OSD-570 PBMC snRNA-seq R+1 vs R+45 opposite-sign & attenuation audit
     ax = fig.add_subplot(gs[1, 1])
     panel_label(ax, "d", x=-0.15, y=1.07)
     fp1 = df_sn[(df_sn["contrast"] == "I4-FP1") & (df_sn["p_val_adj"] < 0.05)]
@@ -432,13 +473,22 @@ def make_fig3():
             ax.annotate(f"{gname} ({ctname.split()[0]})", (xv, yv), xytext=(dx, dy),
                         textcoords="offset points", fontsize=6.6, color=C["dark"], ha=ha,
                         arrowprops=dict(arrowstyle="-", color="#9CA3AF", lw=0.6))
-    ax.text(-0.98, -0.88, "23/24 (95.8%) targets\nreverse by R+45", fontsize=7.2, fontweight="bold",
-            color=C["dark"], bbox=dict(boxstyle="round,pad=0.3", fc="#FEF3C7", ec=C["orange"]))
+    i4 = m3["inspiration4"]
+    n_opp = i4["osd570_opposite_sign_pairs"]
+    n_tot = i4["osd570_shared_FP1_RP1_pairs"]
+    n_gen = i4["osd570_shared_FP1_RP1_unique_genes"]
+    n_att = i4["osd570_net_baseline_attenuation_pairs"]
+    ax.text(-1.00, -0.95,
+            f"{n_opp}/{n_tot} ({100*n_opp/n_tot:.1f}%) opposite-sign pairs\n"
+            f"({n_gen} unique genes; {n_att}/{n_tot} = {100*n_att/n_tot:.1f}%\n"
+            f"net attenuated toward pre-flight)",
+            fontsize=6.5, fontweight="bold", color=C["dark"],
+            bbox=dict(boxstyle="round,pad=0.3", fc="#FEF3C7", ec=C["orange"]))
     ax.set_xlim(-1.05, 0.96)
-    ax.set_ylim(-1.05, 2.20)
+    ax.set_ylim(-1.08, 2.20)
     ax.set_xlabel("Acute flight shift $\\log_2\\mathrm{FC}$ (R+1 vs. Pre)")
     ax.set_ylabel("Recovery shift $\\log_2\\mathrm{FC}$ (R+45 vs. R+1)")
-    ax.set_title("Phase 0A: Inspiration4 PBMC snRNA-seq reversal (OSD-570)")
+    ax.set_title("Inspiration4 PBMC snRNA-seq post-flight shift (OSD-570)")
     ax.legend(loc="upper right", frameon=True, framealpha=0.93, fontsize=6.4, ncol=2)
     ax.grid(alpha=0.25)
 
@@ -454,9 +504,10 @@ def make_fig4():
     df_m500 = pd.read_csv(DATA_DIR / "m3_osd140_mars520_drift.csv")
     df_deseq = pd.read_csv(DATA_DIR / "m3_rodent_deseq2_targets.csv")
     df_rm = pd.read_csv(DATA_DIR / "m3_rodent_mmej_cnhej_samples.csv")
+    df_inter = pd.read_csv(DATA_DIR / "m3_rodent_tissue_interaction.csv").iloc[0]
     df_ax1 = pd.read_csv(DATA_DIR / "m3_gse276490_axiom1_mmej_cnhej.csv")
 
-    fig = plt.figure(figsize=(11.5, 8.3))
+    fig = plt.figure(figsize=(11.6, 8.4))
     gs = gridspec.GridSpec(2, 2, wspace=0.32, hspace=0.38)
 
     # (a) Variance decomposition
@@ -475,15 +526,15 @@ def make_fig4():
     for rect, v in zip(b2, vals_subj):
         if v > 0:
             ax.text(rect.get_x() + rect.get_width() / 2, v + 1.5, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.2, color=C["dark"])
-    ax.text(-0.02, 47, "Axiom-1 T2 shifts:\n70.6% revert by T3\n(3,171 CpGs ≥0.05)", fontsize=6.7,
-            bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C["blue"], alpha=0.93))
-    ax.text(1.48, 47, "Mars-520d (0 mSv):\nCirc. shift p = 0.003\n(32.5% within-subj var)", fontsize=6.7,
-            bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C["vermilion"], alpha=0.93))
+    ax.text(-0.02, 47, f"Axiom-1 T2 shifts:\n{gse['concordant_T2_ge_05_reverted_T3_pct']:.1f}% revert by T3\n({gse['concordant_T2_ge_05_count']:,} CpGs ≥0.05)",
+            fontsize=6.7, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C["blue"], alpha=0.93))
+    ax.text(1.42, 47, f"Mars-520d (0 mSv):\nCirc. shift $p = {m500['within_subj_timepoint_circ_shift_p_1000']:.3f}$\n({m500['within_subj_timepoint_var_pct_4k']:.1f}% within-subj var)",
+            fontsize=6.7, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec=C["vermilion"], alpha=0.93))
     ax.set_xticks(x)
     ax.set_xticklabels(cats, fontsize=7.3)
     ax.set_ylabel("Variance explained (top variable CpGs, %)")
     ax.set_ylim(0, 92)
-    ax.set_title("Phase 0B: Confinement & chip variance match short flight")
+    ax.set_title("Confinement & chip variance match short flight")
     ax.legend(loc="upper right", frameon=True, fontsize=6.7)
     ax.grid(axis="y", alpha=0.25)
 
@@ -500,7 +551,7 @@ def make_fig4():
     ax.axvspan(0, 520, color=C["light_grey"], alpha=0.45, label="520-day sealed isolation (0 mSv space IR)")
     ax.set_xlabel("Mars-520d mission day (relative to isolation start)")
     ax.set_ylabel("Whole-blood RMS $|\\Delta\\beta|$ vs. day −7")
-    ax.set_title("Phase 0B: Radiation-free confinement blood drift (OSD-140)")
+    ax.set_title("Radiation-free confinement blood drift (OSD-140)")
     ax.set_ylim(-0.003, 0.075)
     ax.legend(loc="upper left", frameon=True, framealpha=0.93, fontsize=6.8)
     ax.grid(alpha=0.25)
@@ -528,12 +579,12 @@ def make_fig4():
     ax.set_yticks(y_g)
     ax.set_yticklabels(focus_genes, fontsize=7.6, fontstyle="italic")
     ax.set_xlabel("DESeq2 $\\log_2$ fold change (Flight vs. Ground Control)")
-    ax.set_title("Phase 0C: Segregated DESeq2 (*padj < 0.05; raw counts)")
+    ax.set_title("Segregated DESeq2 (*padj < 0.05; raw counts)")
     ax.set_xlim(-2.15, 2.25)
     ax.legend(loc="lower right", frameon=True, framealpha=0.93, fontsize=6.6)
     ax.grid(axis="x", alpha=0.25)
 
-    # (d) Cross-cohort R_MMEJ/cNHEJ pathway audit
+    # (d) Cross-cohort exploratory 4-gene R_MMEJ/cNHEJ pathway audit + formal interaction test
     ax = fig.add_subplot(gs[1, 1])
     panel_label(ax, "d", x=-0.15, y=1.07)
     sol_gc = df_rm[(df_rm["study"] == "OSD-104") & (df_rm["condition"] == "Ground.Control")]["R_MMEJ_cNHEJ"].values
@@ -559,130 +610,181 @@ def make_fig4():
         jitter = np.linspace(-0.14, 0.14, len(vals))
         ax.scatter(xp + jitter, vals, color=col, s=26, zorder=5, edgecolor="white", lw=0.4)
     ax.axhline(1.0, color=C["dark"], ls=":", lw=0.9)
-    ax.text(0.42, 1.30, "+13.8%\np=0.0022", ha="center", fontsize=6.9, fontweight="bold", color=C["vermilion"])
-    ax.text(2.62, 1.21, "−4.1%\np=0.394 (NS)", ha="center", fontsize=6.9, color=C["blue"])
-    ax.text(5.20, 1.30, "+12.7% at T2\nreverts at T3", ha="center", fontsize=6.8, color=C["dark"])
+    ax.text(0.42, 1.29, "+13.8%\np=0.0022", ha="center", fontsize=6.8, fontweight="bold", color=C["vermilion"])
+    ax.text(2.62, 1.18, "−4.1%\np=0.394 (NS)", ha="center", fontsize=6.8, color=C["blue"])
+    ax.text(5.20, 1.29, "+12.7% at T2\nreverts at T3", ha="center", fontsize=6.7, color=C["dark"])
+    ax.text(1.52, 0.815,
+            f"Tissue × Flight interaction:\n$\\Delta\\Delta\\log_2 R = +{df_inter['interaction_log2_did']:.3f}$, "
+            f"$p_{{\\mathrm{{lm}}}} = {df_inter['interaction_lm_p']:.4f}$ (perm $p = {df_inter['interaction_perm_p_10000']:.4f}$)",
+            ha="center", fontsize=6.4, color=C["dark"],
+            bbox=dict(boxstyle="round,pad=0.28", fc="#FEF3C7", ec=C["orange"], alpha=0.94))
     ax.set_xticks(x_pos)
     ax.set_xticklabels([g[0] for g in groups], fontsize=7.0)
-    ax.set_ylabel("Relative $R_{\\mathrm{MMEJ/cNHEJ}}$ (cohort baseline = 1.0)")
-    ax.set_ylim(0.78, 1.39)
-    ax.set_title("Phase 0C: Tissue- & timepoint-segregated $R_{\\mathrm{MMEJ/cNHEJ}}$")
+    ax.set_ylabel("Relative 4-gene $R_{\\mathrm{MMEJ/cNHEJ}}$ (baseline = 1.0)")
+    ax.set_ylim(0.77, 1.40)
+    ax.set_title("Tissue- & timepoint-segregated $R_{\\mathrm{MMEJ/cNHEJ}}$")
     ax.grid(axis="y", alpha=0.25)
 
     save_fig(fig, "fig4_multiomics_methylation_ddr")
 
 
 # ==============================================================================
-# FIGURE 5: UNIFIED MULTI-SCALE DRIFT-BARRIER PHASE DIAGRAM & MIYAKE COLLAPSE
+# FIGURE 5: SEPARATED SUB-CELLULAR PHYSICAL CONSTRAINTS, EXACT DUAL-GATE
+#           POPULATION PHASE DIAGRAM & MIYAKE COALESCENT DILUTION
 # ==============================================================================
 def make_fig5():
     df_ph = pd.read_csv(DATA_DIR / "m4_unified_phase_diagram.csv")
     df_miy = pd.read_csv(DATA_DIR / "m4_miyake_coalescent_collapse.csv")
 
-    fig = plt.figure(figsize=(11.6, 5.3))
-    gs = gridspec.GridSpec(1, 2, width_ratios=[1.50, 1.0], wspace=0.28)
+    fig = plt.figure(figsize=(12.6, 5.2))
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1.15, 1.25, 0.90], wspace=0.32)
 
-    # (a) Master 2D Drift-Barrier Phase Diagram (Timescale vs 2*N*s_eff)
+    # (a) Sub-cellular & physical coupling constraints (native dimensionless coupling ratios; ZERO fabricated 2Ns)
     ax = fig.add_subplot(gs[0, 0])
-    panel_label(ax, "a", x=-0.12, y=1.06)
+    panel_label(ax, "a", x=-0.16, y=1.06)
+    sub_phys = df_ph[df_ph["regime_class"] == "Subcellular_Physical"].copy()
+    ax.axhspan(1e-13, 1.0, color="#FEE2E2", alpha=0.33)
+    ax.axhspan(1.0, 1e3, color="#DCFCE7", alpha=0.30)
+    ax.axhline(1.0, color=C["dark"], ls="--", lw=1.2)
+    ax.text(3e-14, 0.25, "Physical threshold\n(ratio = 1)", fontsize=6.1, fontweight="bold",
+            color=C["dark"], va="top", ha="left")
 
-    ax.axhspan(1e-8, 1.0, color="#FEE2E2", alpha=0.33, label="Drift / thermal null zone ($2 N_{\\mathrm{eff}} s_{\\mathrm{eff}} < 1$)")
-    ax.axhspan(1.0, 1e9, color="#DCFCE7", alpha=0.30, label="Active physical / selective zone ($2 N_{\\mathrm{eff}} s_{\\mathrm{eff}} \\geq 1$)")
-    ax.axhline(1.0, color=C["dark"], ls="--", lw=1.4)
-    ax.text(1.0e-12, 1.9, "Kimura–Ohta Drift Barrier ($2 N_{\\mathrm{eff}} s_{\\mathrm{eff}} = 1$)",
-            fontsize=7.3, fontweight="bold", color=C["dark"])
-
-    short_p = {
-        "Closed-shell B-DNA Zeeman (50 uT)": ("B-DNA Zeeman\n(thermal null)", (6, 44), C["grey"], "left"),
-        "Fe-S / G•+ / Cytosolic O2•- Radical Pair": ("Fe–S / G$^{\\bullet+}$ / O$_2^{\\bullet-}$\n(relaxation null)", (18, -16), C["grey"], "left"),
-        "Cytosolic Organic RP -> Nuclear ROS (1 um)": ("Cytosolic RP→ROS\n(GSH-extinguished)", (12, 6), C["orange"], "left"),
-        "Relativistic LEO Proper Time (ISS)": ("ISS Proper Time\n(−24.4 µs/d null)", (12, 8), C["grey"], "left"),
-        "Terrestrial Doppler / Geomagnetic / Underground": ("Terrestrial Doppler /\nUnderground (Garcia 2026)", (-12, -26), C["grey"], "right"),
-        "Miyake 774/775 CE Episodic Solar Flare": ("Miyake 774/775 CE\n(coalescent null)", (12, -10), C["orange"], "left"),
-        "Acute Commercial / Shuttle Flight (3-17 d)": ("Acute LEO / Shuttle\n(3–17 d; stress only)", (-12, 6), C["orange"], "right"),
-        "Chromatin-Tethered Organic RP (r < 4.2 nm)": ("Chromatin-bound RP\n(r < 4.2 nm window)", (10, 4), C["sky"], "left"),
-        "Intracellular 3'-OH PCPT Polymerase Tunneling": ("3'-OH PCPT Catalysis\n($\\kappa_H = 1.6\\text{--}3.7$)", (-12, -4), C["green"], "right"),
-        "LEO SAA x Circadian DDR Gating (180-340 d)": ("SAA × Circadian DDR\n(15.7% $B^2$ gating)", (-12, -14), C["blue"], "right"),
-        "Chronic LEO / Mars LT-HSC Selection (>100 mSv)": ("Chronic LEO / Mars\nLT-HSC (>100 mSv)", (12, 4), C["vermilion"], "left"),
-        "Archean High-Flux GCR (3.8 Ga, 50x GCR)": ("Archean 3.8 Ga\n(50× GCR)", (-12, 8), C["purple"], "right"),
+    phys_map = {
+        "Closed-shell B-DNA Zeeman (50 uT)": ("B-DNA Zeeman\n($P_T=4\\times 10^{-57}$, off-scale)", (10, 14), C["grey"], "left"),
+        "Fe-S / G•+ / Free O2•- Radical Pair": ("Fe–S / G$^{\\bullet+}$ / O$_2^{\\bullet-}$\n($\\tau/T_L=7\\times 10^{-6}$)", (10, -20), C["grey"], "left"),
+        "Cytosolic Organic RP -> Nuclear ROS (1 um)": ("Cytosolic RP→ROS\n($1.7\\times 10^{-3}$ of 1% basal)", (-10, -22), C["orange"], "right"),
+        "Relativistic LEO Proper Time (ISS)": ("ISS Proper Time\n($|\\Delta\\tau/\\tau|=2.8\\times 10^{-10}$)", (-10, 12), C["grey"], "right"),
+        "Chromatin-Tethered Organic RP (r < 4.39 nm)": ("Chromatin RP\n($r<4.39$ nm, $\\tau/T_L=2.8$)", (-4, 22), C["sky"], "center"),
+        "Intracellular 3'-OH PCPT Polymerase Tunneling": ("3'-OH PCPT\n($\\kappa_H=1.6$–$3.7$)", (32, 22), C["green"], "left"),
+        "LEO SAA x Circadian DDR Gating (180-340 d)": ("SAA × Circadian\n(18.2% / 5% = 3.6×)", (-10, -26), C["blue"], "right"),
     }
-    for _, row in df_ph.iterrows():
-        xv = max(row["timescale_yr"], 1e-12)
-        yv = max(row["two_N_s_eff"], 1e-7)
-        lab, offset, col, ha = short_p[row["regime"]]
-        marker = "s" if yv >= 1.0 else "o"
-        ax.scatter([xv], [yv], s=68, color=col, marker=marker, edgecolor="white", lw=0.7, zorder=6)
-        ax.annotate(lab, (xv, yv), xytext=offset, textcoords="offset points", fontsize=6.4, color=C["dark"],
+    for _, row in sub_phys.iterrows():
+        xv = float(row["timescale_s"])
+        yv_raw = float(row["native_coupling_ratio"])
+        yv = max(yv_raw, 1e-12)
+        lab, offset, col, ha = phys_map[row["regime"]]
+        marker = "s" if bool(row["active_channel"]) else ("v" if yv_raw < 1e-12 else "o")
+        ax.scatter([xv], [yv], s=60, color=col, marker=marker, edgecolor="white", lw=0.7, zorder=6)
+        ax.annotate(lab, (xv, yv), xytext=offset, textcoords="offset points", fontsize=6.0, color=C["dark"],
                     ha=ha, arrowprops=dict(arrowstyle="-", color="#9CA3AF", lw=0.55))
 
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlim(2e-13, 4e9)
-    ax.set_ylim(1.5e-8, 5e8)
-    ax.set_xlabel("Characteristic biological / physical timescale (years)")
-    ax.set_ylabel("Effective selection-drift strength $2 N_{\\mathrm{eff}} s_{\\mathrm{eff}}$ (floor = $10^{-7}$)")
-    ax.set_title("Unified open-quantum, somatic & evolutionary phase diagram")
-    ax.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=6.4)
+    ax.set_xlim(2e-14, 4e8)
+    ax.set_ylim(2e-13, 600.0)
+    ax.set_xlabel("Physical interaction timescale (s)")
+    ax.set_ylabel("Native dimensionless coupling ratio (floor = $10^{-12}$)")
+    ax.set_title("Sub-cellular physical constraints")
     ax.grid(alpha=0.22, which="major")
 
-    # (b) Miyake 774/775 CE coalescent dilution across 5 taxa
+    # (b) Exact Population & Somatic Dual-Gate Phase Diagram (Delta ln K vs exact 2*N_eff*s_eff)
     ax = fig.add_subplot(gs[0, 1])
-    panel_label(ax, "b", x=-0.18, y=1.06)
+    panel_label(ax, "b", x=-0.16, y=1.06)
+    sub_pop = df_ph[df_ph["regime_class"] == "Population_Selection"].copy()
+
+    # Shade exact quadrants
+    ax.axhspan(1e-5, 1.0, color="#FEE2E2", alpha=0.33)
+    ax.fill_between([1e-8, 1.0], 1.0, 2e7, color="#FEF3C7", alpha=0.38)
+    ax.fill_between([1.0, 1e7], 1.0, 2e7, color="#DCFCE7", alpha=0.35)
+    ax.axhline(1.0, color=C["dark"], ls="--", lw=1.2)
+    ax.axvline(1.0, color=C["dark"], ls=":", lw=1.2)
+
+    ax.text(2.5e-8, 2.5e6, "Kinetically time-limited\n($2Ns \\geq 1$, $\\Delta\\ln K < 1$)",
+            fontsize=6.2, color="#92400E", fontweight="bold")
+    ax.text(4.0, 2.5e6, "Active sweep zone\n($2Ns \\geq 1$, $\\Delta\\ln K \\geq 1$)",
+            fontsize=6.2, color="#065F46", fontweight="bold")
+    ax.text(2.5e-8, 2.5e-5, "Drift / coalescent null ($2Ns < 1$)",
+            fontsize=6.2, color="#991B1B", fontweight="bold")
+
+    pop_map = {
+        "Terrestrial Doppler / Geomagnetic / Underground": ("Terrestrial Doppler /\nUnderground (Garcia 2026)", (10, 10), C["grey"], "left"),
+        "Miyake 774/775 CE Episodic Solar Flare (Human)": ("Miyake 774/775 CE\n($2N_e\\bar{s}=0.05$)", (10, -14), C["orange"], "left"),
+        "Acute Commercial / Shuttle Flight (12 d)": ("Acute 12 d Flight\n($2Ns=6\\times 10^4$, $\\Delta\\ln K=0.013$)", (-18, -32), C["orange"], "center"),
+        "ISS 340 d Conditional Scenario (150 mSv label)": ("Cond. ISS 340 d\n($\\Delta\\ln K=0.61$)", (-12, 18), C["blue"], "right"),
+        "Mars 1000 d Conditional Scenario (750 mSv label)": ("Cond. Mars 1000 d\n($\\Delta\\ln K=2.32$)", (12, -16), C["vermilion"], "left"),
+        "Archean High-Flux GCR (3.8 Ga, 50x GCR)": ("Archean 3.8 Ga\n($2N_e s=200$)", (-10, -20), C["purple"], "right"),
+    }
+    for _, row in sub_pop.iterrows():
+        xv = float(row["realized_ln_gain"])
+        yv = float(row["two_N_s_eff"])
+        lab, offset, col, ha = pop_map[row["regime"]]
+        marker = "s" if bool(row["active_channel"]) else "o"
+        ax.scatter([xv], [yv], s=66, color=col, marker=marker, edgecolor="white", lw=0.7, zorder=6)
+        ax.annotate(lab, (xv, yv), xytext=offset, textcoords="offset points", fontsize=5.9, color=C["dark"],
+                    ha=ha, arrowprops=dict(arrowstyle="-", color="#9CA3AF", lw=0.55))
+
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlim(1e-8, 2e6)
+    ax.set_ylim(1e-5, 2e7)
+    ax.set_xlabel("Realized kinetic gain $\\Delta\\ln K = s_{\\mathrm{eff}} (T / \\tau_{\\mathrm{gen}})$")
+    ax.set_ylabel("Exact selection-drift strength $2 N_{\\mathrm{eff}} s_{\\mathrm{eff}}$")
+    ax.set_title("Exact population dual-gate phase diagram")
+    ax.grid(alpha=0.22, which="major")
+
+    # (c) Miyake 774/775 CE coalescent dilution across 5 taxa
+    ax = fig.add_subplot(gs[0, 2])
+    panel_label(ax, "c", x=-0.22, y=1.06)
     taxa_short = ["E. coli\n($N_e=10^8$)", "S. cerevisiae\n($N_e=10^7$)", "Drosophila\n($N_e=10^6$)",
                   "Human\n($N_e=10^4$)", "Conifer\n($N_e=10^5$)"]
     y_t = np.arange(len(df_miy))
     ax.barh(y_t, df_miy["delta_pi_over_pi0"].values, color=C["orange"], alpha=0.88, height=0.56)
-    ax.axvline(1e-2, color=C["vermilion"], ls="--", lw=1.2, label="1% diversity threshold")
+    ax.axvline(1e-2, color=C["vermilion"], ls="--", lw=1.2, label="1% diversity gate")
     ax.set_xscale("log")
-    ax.set_xlim(1e-7, 3e-2)
+    ax.set_xlim(1e-7, 4e-2)
     ax.set_yticks(y_t)
-    ax.set_yticklabels(taxa_short, fontsize=7.5)
-    ax.set_xlabel("Fractional diversity shift $\\Delta\\pi / \\pi_0$ (1-yr 100× flare)")
-    ax.set_title("Miyake 774/775 CE coalescent collapse")
+    ax.set_yticklabels(taxa_short, fontsize=7.1)
+    ax.set_xlabel("Diversity shift $\\Delta\\pi / \\pi_0$ (1-yr 100×)")
+    ax.set_title("Miyake 774/775 CE collapse")
     for idx_i, v in enumerate(df_miy["delta_pi_over_pi0"].values):
-        ax.text(v * 1.25, idx_i, f"{v:.1e}", va="center", fontsize=6.8, color=C["dark"])
-    ax.legend(loc="lower right", frameon=True, framealpha=0.93, fontsize=7.0)
+        ax.text(v * 1.25, idx_i, f"{v:.1e}", va="center", fontsize=6.4, color=C["dark"])
+    ax.legend(loc="lower right", frameon=True, framealpha=0.93, fontsize=6.5)
     ax.grid(axis="x", alpha=0.25)
 
     save_fig(fig, "fig5_unified_drift_barrier_phase")
 
 
 # ==============================================================================
-# FIGURE 6: PROSPECTIVE WET-LAB POWER (CLONAL CD34+ CFU WGS vs DUPLEX SEQ)
+# FIGURE 6: PROSPECTIVE WET-LAB POWER (EXACT CONDITIONAL POISSON CFU vs DUPLEX)
 # ==============================================================================
 def make_fig6():
+    df_cfu = pd.read_csv(DATA_DIR / "m4_wetlab_cd34_cfu_power.csv")
+    df_cfu_c = pd.read_csv(DATA_DIR / "m4_wetlab_cd34_cfu_power_curves.csv")
     df_pc = pd.read_csv(DATA_DIR / "m4_wetlab_duplex_power_curves.csv")
 
-    fig = plt.figure(figsize=(11.5, 5.0))
+    fig = plt.figure(figsize=(11.8, 5.1))
     gs = gridspec.GridSpec(1, 2, wspace=0.28)
 
-    # (a) Clonal CD34+ HSPC CFU + 30x WGS power curves vs CFUs per arm
+    # (a) Exact conditional Poisson CD34+ HSPC CFU + 30x WGS power curves
     ax = fig.add_subplot(gs[0, 0])
     panel_label(ax, "a", x=-0.13, y=1.06)
-    za = stats.norm.ppf(1.0 - 0.01 / 2.0)
-    n_grid = np.logspace(0.5, 3.0, 120)
-    cfu_specs = [
-        (1.0, 26.0, C["green"], "-", "500 mGy SNVs+Indels (n80=5)"),
-        (0.15, 0.90, C["blue"], "-", "250 mGy ID6/8+SVs (n80=19)"),
-        (0.15, 0.60, C["purple"], "-", "ISS 340 d / 150 mSv (n80=39)"),
-        (0.15, 0.45, C["orange"], "-", "100 mGy / ISS 180 d (n80=73)"),
-        (1.65, 1.91, C["vermilion"], "--", "Circadian +15.7% SVs only (n80=615)"),
+
+    cfu_meta = df_cfu.set_index("design")
+    curve_specs = [
+        ("Ex vivo 500 mGy vs Sham (De novo SNVs + Indels)", C["green"], "-", "500 mGy SNVs+Indels"),
+        ("Ex vivo 250 mGy vs Sham (ID8/ID6 + SVs)", C["blue"], "-", "250 mGy ID8/ID6+SVs"),
+        ("ISS 340 d (~150 mSv / ~136 mGy) Paired Pre vs Post (ID8/ID6 + SVs)", C["purple"], "-", "ISS 340 d (~136 mGy)"),
+        ("Ex vivo 100 mGy vs Sham (ID8/ID6 + SVs)", C["orange"], "-", "100 mGy / ISS 180 d"),
+        ("Circadian DDR Nadir vs Peak at 500 mGy (+18.22% B^2, 24.0 h)", C["vermilion"], "--", "Circadian +18.2% SVs"),
     ]
-    for l0, l1, col, ls, lab in cfu_specs:
-        ncp = np.sqrt(2.0 * n_grid) * abs(math.sqrt(l1) - math.sqrt(l0))
-        pw = 1.0 - stats.norm.cdf(za - ncp) + stats.norm.cdf(-za - ncp)
-        ax.plot(n_grid, 100.0 * pw, color=col, ls=ls, lw=1.9, label=lab)
+    for design_key, col, ls, short_lab in curve_specs:
+        d = df_cfu_c[df_cfu_c["design"] == design_key].sort_values("n_cfus_per_arm")
+        n_ex = int(cfu_meta.loc[design_key, "CFUs_per_arm_80pct_exact_alpha01"])
+        n_nb = int(cfu_meta.loc[design_key, "CFUs_per_arm_80pct_NB_phi025"])
+        lab = f"{short_lab} (exact n80={n_ex}; NB={n_nb})"
+        ax.plot(d["n_cfus_per_arm"], 100.0 * d["power_exact_alpha01"], color=col, ls=ls, lw=1.9, label=lab)
+
     ax.axhline(80.0, color=C["dark"], ls=":", lw=1.1, label="80% power target ($\\alpha = 0.01$)")
     ax.axvline(50.0, color=C["grey"], ls="--", lw=0.95)
     ax.text(56.0, 44.0, "Practical cohort:\n50 CFUs/arm", fontsize=6.9, color=C["grey"],
             bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.8))
     ax.set_xscale("log")
-    ax.set_xlim(3.5, 1000)
+    ax.set_xlim(1.0, 1000.0)
     ax.set_ylim(-2, 105)
     ax.set_xlabel("Clonal CD34+ HSPC colonies sequenced at 30× WGS (per arm)")
-    ax.set_ylabel("Statistical power at $\\alpha = 0.01$ (%)")
-    ax.set_title("Prioritized assay: Clonal CD34+ CFU + 30× WGS")
-    ax.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=6.4)
+    ax.set_ylabel("Exact conditional Poisson power at $\\alpha = 0.01$ (%)")
+    ax.set_title("Prioritized assay: Clonal CD34+ CFU + 30× WGS (exact + NB)")
+    ax.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=6.1)
     ax.grid(alpha=0.25)
 
     # (b) Bulk Duplex Sequencing (NanoSeq / CODEC) power vs consensus Gb/arm
@@ -700,9 +802,9 @@ def make_fig6():
         ax.plot(d["consensus_Gb_per_arm"], 100.0 * d["power_alpha01"], color=col, ls=ls, lw=1.9, label=lab)
     ax.axhline(80.0, color=C["dark"], ls=":", lw=1.1)
     ax.axvspan(1000, 10000, color="#FEE2E2", alpha=0.45)
-    ax.text(1200, 62, "100 mGy adult bulk\n(+0.8%): 1,832 Gb\n(55 Tb raw;\nimpractical)",
-            fontsize=6.6, color=C["vermilion"], fontweight="bold",
-            bbox=dict(fc="white", ec=C["vermilion"], lw=0.6, alpha=0.90, pad=2.0))
+    ax.text(1150, 60, "100 mGy adult bulk\n(+0.8%): 1,832 Gb/arm\n(55.0 Tb raw both arms;\nimpractical)",
+            fontsize=6.4, color=C["vermilion"], fontweight="bold",
+            bbox=dict(fc="white", ec=C["vermilion"], lw=0.6, alpha=0.92, pad=2.0))
     ax.set_xscale("log")
     ax.set_xlim(0.3, 10000)
     ax.set_ylim(-2, 105)

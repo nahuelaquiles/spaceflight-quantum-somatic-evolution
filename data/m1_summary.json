@@ -1,0 +1,39 @@
+{
+  "hierarchy": {
+    "kBT_eV": 0.026726659112092998,
+    "delta_ST_eV": 3.5,
+    "delta_ST_kBT": 130.95538747738047,
+    "boltzmann_sublevel": 1.3390532351069175e-57,
+    "P_triplet_3fold": 4.0171597053207526e-57,
+    "Zeeman_50uT_eV": 5.795094315587409e-09,
+    "Zeeman_50uT_kBT": 2.1682823473306119e-07,
+    "T_Larmor_50uT_ns": 713.6497650228146,
+    "GKSL_tautomer_4x4": {
+      "delta_E_eV": 0.386,
+      "degeneracy_upper": 1,
+      "boltzmann_sublevel": 5.341931028628746e-07,
+      "P_gibbs": 5.341928175007558e-07,
+      "max_rel_dev_4x4_GKSL": 1.9820393486783962e-16,
+      "max_offdiag_coherence": 0.0,
+      "max_gibbs_kernel_residual": 7.939575831744024e-25
+    },
+    "GKSL_bdna_4x4": {
+      "delta_E_eV": 3.5,
+      "degeneracy_upper": 3,
+      "boltzmann_sublevel": 1.3390532351069175e-57,
+      "P_gibbs": 4.0171597053207526e-57,
+      "max_rel_dev_4x4_GKSL": 0.0,
+      "max_offdiag_coherence": 0.0,
+      "max_gibbs_kernel_residual": 0.0
+    }
+  },
+  "sle_diagnostics": {
+    "max_prob_conservation_err": 7.285949621405052e-12,
+    "quad_6_vs_12_diff": 3.2800429039525625e-12,
+    "quad_12_vs_24_diff": 7.105427357601002e-15,
+    "rel_mfe_definition": "100 * (Phi_T(50 uT) - Phi_T(0 uT)) / Phi_T(50 uT)"
+  },
+  "eckart_diagnostics": {
+    "eckart_quad_vs_gl64_max_rel_diff": 1.091537190767276e-11
+  }
+}
